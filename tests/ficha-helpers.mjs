@@ -1,7 +1,7 @@
 // Foto falsa (con la forma real de foto/) para los tests de la ficha de la tienda.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { tempDir } from './helpers.mjs';
+import { tempDir, TEST_DOMAIN } from './helpers.mjs';
 
 let FALTAN = {};
 export function escribir(raiz, ruta, contenido) {
@@ -55,7 +55,7 @@ export function fotoFicha({
     web, html: { status: 'ok' }, ...(partes.includes('tema') ? { tema: { status: temaStatus } } : {}),
   });
   escribir(raiz, d('tienda.json'), {
-    shop: { name: nombre, myshopifyDomain: 'x', url: 'https://tienda.test', currencyCode: 'EUR',
+    shop: { name: nombre, myshopifyDomain: TEST_DOMAIN, url: 'https://tienda.test', currencyCode: 'EUR',
       primaryDomain: { url: 'https://tienda.test', host: 'tienda.test', sslEnabled: true }, plan: { publicDisplayName: 'Development' } },
     productsCount: { count: 3 }, collectionsCount: { count: 1 }, pagesCount: { count: 2 }, blogsCount: { count: 2 },
   });

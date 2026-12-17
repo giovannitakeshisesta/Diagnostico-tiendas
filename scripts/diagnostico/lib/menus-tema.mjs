@@ -7,7 +7,7 @@ import { join } from 'node:path';
 export function leerJSONTema(ruta) {
   if (!existsSync(ruta)) return null;
   try {
-    return JSON.parse(readFileSync(ruta, 'utf8').replace(/^﻿?\s*\/\*[\s\S]*?\*\/\s*/, ''));
+    return JSON.parse(readFileSync(ruta, 'utf8').replace(/^\uFEFF/, '').replace(/^\s*\/\*[\s\S]*?\*\/\s*/, ''));
   } catch {
     return null;
   }

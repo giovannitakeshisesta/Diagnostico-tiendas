@@ -118,6 +118,9 @@ function contar(dir) {
 
 export async function runDiagnostico({ rootDir = RAIZ, paso = 'todo', fecha = hoy() } = {}) {
   if (!PASOS.includes(paso)) throw new Error(`Paso desconocido: ${paso}. Pasos: ${PASOS.join(', ')}`);
+  if (paso === 'ficha' && !existsSync(join(rootDir, 'foto', 'datos', '_meta.json'))) {
+    throw new Error('No hay foto: ejecuta antes node scripts/foto.mjs');
+  }
   const dir = join(rootDir, 'diagnosticos', fecha);
   mkdirSync(dir, { recursive: true });
   let avisos = [];

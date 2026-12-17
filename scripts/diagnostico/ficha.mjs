@@ -144,7 +144,8 @@ export function mercadosFicha(f) {
       return {
         nombre: m.name ?? null, estado: m.status ?? null,
         moneda: m.currencySettings?.baseCurrency?.currencyCode ?? null,
-        urls: urls.length ? urls : (shop.primaryDomain?.url ? [shop.primaryDomain.url] : []),
+        // Solo un mercado por región se sirve en el dominio principal; los de tienda física, B2B o canal no.
+      urls: urls.length ? urls : (!m.type || m.type === 'REGION') && shop.primaryDomain?.url ? [shop.primaryDomain.url] : [],
       };
     }),
   };
@@ -215,10 +216,25 @@ export function mapa(f) {
   const shop = f.tienda?.shop ?? {};
   const host = shop.primaryDomain?.host ?? null;
   const todos = nodos(f.menus, 'menus');
+  // Dominios de la propia tienda: el principal, con y sin www, y el myshopify. Un enlace absoluto a
+  // cualquiera de ellos se juzga como interno (se pasa como ruta a destinosDeMenu).
+  const hostDe = url => { try { return new URL(url).host; } catch { return null; } };
+  const propios = new Set([host, shop.myshopifyDomain, hostDe(shop.url)].filter(Boolean)
+    .flatMap(h => [h, h.startsWith('www.') ? h.slice(4) : `www.${h}`]));
+  const absoluta = url => {
+    try { const u = new URL(url || '', 'https://relativa.invalid'); return u.host === 'relativa.invalid' ? null : u; } catch { return null; }
+  };
   const items = [];
   const aplanar = lista => (lista ?? []).forEach(i => { items.push(i); aplanar(i.items); });
   todos.forEach(m => aplanar(m.items));
-  const { rotos, vacios } = destinosDeMenu(items, {
+  const original = new Map();
+  const copias = items.map(i => {
+    const u = absoluta(i.url);
+    const copia = { ...i, url: u && propios.has(u.host) ? u.pathname + u.search : i.url };
+    original.set(copia, i);
+    return copia;
+  });
+  const { rotos, vacios } = destinosDeMenu(copias, {
     locales: (f.idiomas?.shopLocales ?? []).map(l => String(l.locale).toLowerCase()),
     host,
     paginas: f.paginas ? nodos(f.paginas, 'pages') : null,
@@ -228,17 +244,14 @@ export function mapa(f) {
     productos: f.productos,
   });
   const marcas = new Map();
-  rotos.forEach(x => marcas.set(x.item, { estado: 'roto', motivo: x.motivo }));
-  vacios.forEach(x => marcas.set(x.item, { estado: 'vacio', motivo: x.motivo }));
-  const externo = url => {
-    try {
-      const u = new URL(url || '', 'https://relativa.invalid');
-      return u.host !== 'relativa.invalid' && u.host !== host;
-    } catch { return false; }
-  };
+  rotos.forEach(x => marcas.set(original.get(x.item), { estado: 'roto', motivo: x.motivo }));
+  vacios.forEach(x => marcas.set(original.get(x.item), { estado: 'vacio', motivo: x.motivo }));
+  const externo = url => { const u = absoluta(url); return !!u && !propios.has(u.host); };
+  // Los enlaces a la cuenta de cliente van al dominio de cuentas de Shopify: no «salen de la tienda».
+  const estadoDe = i => (i.type === 'CUSTOMER_ACCOUNT_PAGE' ? 'cuenta' : externo(i.url) ? 'externo' : 'ok');
   const arbol = (lista, nivel) => (lista ?? []).map(i => ({
     titulo: i.title ?? '', url: i.url ?? '',
-    ...(marcas.get(i) ?? { estado: externo(i.url) ? 'externo' : 'ok' }),
+    ...(marcas.get(i) ?? { estado: estadoDe(i) }),
     hijos: nivel < 3 ? arbol(i.items, nivel + 1) : [],
   }));
   const menu = (m, zona) => ({ zona, handle: m.handle, titulo: m.title ?? m.handle, arbol: arbol(m.items, 1) });

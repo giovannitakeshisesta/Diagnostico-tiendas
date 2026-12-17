@@ -92,6 +92,7 @@ tr:last-child td { border-bottom: 0; }
 .estado.roto { background: var(--bad-soft); color: var(--bad); }
 .estado.vacio { background: var(--warn-soft); color: var(--warn); }
 .estado.externo { background: var(--info-soft); color: var(--info); }
+.estado.cuenta { background: var(--accent-soft); color: var(--accent); }
 .leyenda { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--muted); align-items: center; }
 .movil { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
 footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
@@ -126,7 +127,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   const M_ = D.motivos || {};
   const sinDatos = (motivo) => h('p.sin-datos', `sin datos: ${motivo || 'no está en la foto'}`);
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-  const ESTADO_PRODUCTO = { ACTIVE: 'activos', DRAFT: 'borradores', ARCHIVED: 'archivados', UNLISTED: 'ocultos' };
+  const ESTADO_PRODUCTO = { ACTIVE: ['activo', 'activos'], DRAFT: ['borrador', 'borradores'], ARCHIVED: ['archivado', 'archivados'], UNLISTED: ['oculto', 'ocultos'] };
+  const estadoProducto = (s, n) => (ESTADO_PRODUCTO[s] ? plural(n, ...ESTADO_PRODUCTO[s]) : `${n} ${s.toLowerCase()}`);
   const ESTADO_MERCADO = { ACTIVE: 'Activo', DRAFT: 'Borrador' };
   const fecha = (() => {
     try { return new Date(D.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); }
@@ -177,7 +179,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function filas(pares) {
     return h('dl', pares.filter(Boolean).map(([k, v]) => [h('dt', k), h('dd', v)]));
   }
-  const metacampos = (m) => ['Metacampos', `${m.definidos} definidos · ${m.conValor} con valor`];
+  const metacampos = (m) => ['Metacampos', `${plural(m.definidos, 'definido', 'definidos')} · ${m.conValor} con valor`];
   function plantillas(p, motivoSinUso) {
     if (!p) return ['Plantillas', `sin datos: ${M_.tema || 'no está en la foto'}`];
     const uso = p.enUso == null ? `en uso: sin datos (${motivoSinUso})` : `${p.enUso} en uso`;
@@ -195,8 +197,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     let estados = null;
     if (P.activos == null) estados = ['Estados', `sin datos: ${M_.productos || 'no está en la foto'}`];
     else {
-      const otros = Object.entries(P.noActivos).map(([s, n]) => `${n} ${ESTADO_PRODUCTO[s] || s.toLowerCase()}`);
-      estados = ['Estados', [`${P.activos} activos`, ...otros].join(' · ')];
+      const otros = Object.entries(P.noActivos).map(([s, n]) => estadoProducto(s, n));
+      estados = ['Estados', [estadoProducto('ACTIVE', P.activos), ...otros].join(' · ')];
     }
     const blogs = !K.blogs ? sinDatos(M_.blogs) : K.blogs.length
       ? h('ul', K.blogs.map((b) => h('li', h('strong', b.titulo), ' — ',
@@ -227,7 +229,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   }
 
   // --------------------------------------------------------------------- mapa --
-  const ETIQUETA = { roto: 'roto', vacio: 'vacío', externo: 'externo' };
+  const ETIQUETA = { roto: 'roto', vacio: 'vacío', externo: 'externo', cuenta: 'cuenta' };
   function arbol(nodos) {
     return h('ul', nodos.map((n) => h('li',
       { title: n.url || null },
@@ -260,7 +262,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     const otros = M.menus.filter((m) => m.zona === null);
     return h('section', h('h2', 'Mapa de menús'),
       h('div.leyenda', 'Enlaces marcados:', h('span.estado.roto', 'roto'), 'lleva a algo que no existe ·',
-        h('span.estado.vacio', 'vacío'), 'colección o blog sin contenido ·', h('span.estado.externo', 'externo'), 'sale de la tienda'),
+        h('span.estado.vacio', 'vacío'), 'colección o blog sin contenido ·', h('span.estado.externo', 'externo'), 'sale de la tienda ·', h('span.estado.cuenta', 'cuenta'), 'área de cliente de Shopify'),
       M.conTema ? movil(M.movil) : sinDatos(`${M_.tema || 'el tema no tiene cabecera ni pie en grupos de secciones'}: hace falta para saber qué menús van en la cabecera y el pie, y comparar el menú móvil`),
       M.conTema ? h('div.zonas', zona('cabecera', 'Cabecera'), zona('pie', 'Pie')) : null,
       otros.length ? h('div.zona', h('span.eyebrow', M.conTema ? 'Otros menús' : 'Menús'), h('div.zonas', otros.map(menu))) : null,

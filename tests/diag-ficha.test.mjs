@@ -308,3 +308,41 @@ test('compararMenuMovil no se cae con un % mal formado en un enlace', () => {
   const html = `<nav class="header-menu">${nav}</nav><nav class="menu-drawer__navigation">${nav}</nav>`;
   assert.deepEqual(compararMenuMovil({ tema: null, htmlHome: html }), { estado: 'mismo', metodo: 'html' });
 });
+
+// ------------------------------------------------------------- menores de la revisión --
+import { TEST_DOMAIN } from './helpers.mjs';
+
+test('mapa: los enlaces de la cuenta de cliente salen como «cuenta», no como externos', () => {
+  const menus = { menus: { nodes: [{ handle: 'cuenta', title: 'Cuenta', items: [
+    { title: 'Pedidos', type: 'CUSTOMER_ACCOUNT_PAGE', url: 'https://shopify.com/1/account/orders', items: [] }] }] } };
+  assert.equal(mapa(leerFoto(fotoFicha({ menus }))).menus.find((m) => m.handle === 'cuenta').arbol[0].estado, 'cuenta');
+});
+
+test('mapa: www y el dominio myshopify de la propia tienda se juzgan como enlaces internos', () => {
+  const menus = { menus: { nodes: [{ handle: 'main-menu', title: 'M', items: [
+    { title: 'Con www', url: 'https://www.tienda.test/pages/no-existe', items: [] },
+    { title: 'Myshopify', url: `https://${TEST_DOMAIN}/pages/contacto`, items: [] }] }] } };
+  const [www, propio] = mapa(leerFoto(fotoFicha({ menus }))).menus[0].arbol;
+  assert.equal(www.estado, 'roto');
+  assert.equal(propio.estado, 'ok');
+});
+
+test('la plantilla concuerda en singular: «1 borrador», «1 definido»', () => {
+  const texto = pintar(datosFicha(fotoFicha()), PLANTILLA).textContent;
+  assert.match(texto, /2 activos · 1 borrador(?!es)/);
+  assert.match(texto, /1 definido · 0 con valor/);
+  assert.match(texto, /1 publicado(?!s)|2 publicados/);
+});
+
+test('leerJSONTema quita un BOM aunque no haya comentario', () => {
+  const raiz = tempDir('tema-');
+  escribir(raiz, 'config/settings_data.json', '\uFEFF{"current":{"a":2}}');
+  assert.deepEqual(leerJSONTema(join(raiz, 'config/settings_data.json')), { current: { a: 2 } });
+});
+
+test('mercados: el dominio principal solo se supone para mercados por región (o fotos sin tipo)', () => {
+  const mercado = (type) => ({ name: type ?? 'Sin tipo', status: 'ACTIVE', ...(type ? { type } : {}), webPresences: { nodes: [] } });
+  const mercados = { markets: { nodes: [mercado('REGION'), mercado('LOCATION'), mercado('COMPANY_LOCATION'), mercado(null)] }, webPresences: { nodes: [] } };
+  assert.deepEqual(mercadosFicha(leerFoto(fotoFicha({ mercados }))).lista.map((m) => m.urls),
+    [['https://tienda.test'], [], [], ['https://tienda.test']]);
+});

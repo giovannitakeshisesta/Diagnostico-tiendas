@@ -249,3 +249,9 @@ test('paso ficha funciona sin haber pasado por analizar', async () => {
   assert.ok(existsSync(join(r.dir, 'informes', 'ficha.html')));
   assert.ok(!existsSync(join(r.dir, 'hallazgos.json')));
 });
+
+test('paso ficha sin foto: error claro y no crea la carpeta del diagnóstico', async () => {
+  const root = tempDir('diag-sin-foto-');
+  await assert.rejects(() => runDiagnostico({ rootDir: root, paso: 'ficha', fecha: FECHA }), /No hay foto/);
+  assert.ok(!existsSync(join(root, 'diagnosticos')));
+});
