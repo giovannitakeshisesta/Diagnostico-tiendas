@@ -1,2 +1,6 @@
+# Todo el texto del repo se guarda y se saca con LF, también en Windows: así los scripts, las
+# plantillas y los tests se comportan igual en cualquier equipo (con core.autocrlf=true, git
+# convertía a CRLF al hacer checkout y fallaban tests que esperaban "\n").
+* text=auto eol=lf
 # El guardián (hook) es bash: con CRLF deja de funcionar al clonar en Windows.
 *.sh text eol=lf
