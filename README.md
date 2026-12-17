@@ -20,6 +20,7 @@ Admin GraphQL API. **No toca el tema**: para eso está el proyecto del tema.
 | `scripts/foto.mjs` + `scripts/lib/` | Script que hace la foto (`node scripts/foto.mjs`); tests en `tests/` |
 | `scripts/diagnostico.mjs` + `scripts/diagnostico/` | Análisis, unión de hallazgos e informes (`node scripts/diagnostico.mjs todo`) |
 | `plantillas/informe.html` | Plantilla única de los informes de cliente e interno |
+| `plantillas/ficha.html` | Plantilla de la ficha de la tienda (la tienda de un vistazo) |
 | `docs/checklist-auditoria-seo.md` | Qué se revisa en una auditoría SEO de ecommerce (12 bloques + extra Shopify) |
 | `foto/`, `seo/`, `diagnosticos/` | La foto, la auditoría de encabezados y cada diagnóstico (por fecha). Fuera de git |
 | `backups/` | Copias antes de sobrescribir. Fuera de git |
@@ -90,8 +91,8 @@ Pídele a Claude «haz el diagnóstico de la tienda». Usa la skill `diagnostico
    `SHOPIFY_STOREFRONT_PASSWORD=… node scripts/foto.mjs --partes …` (nunca en un fichero).
    Con catálogos grandes tarda más: los productos van por bulk operation.
 4. `node scripts/diagnostico.mjs todo` analiza sin usar la red, une los hallazgos, calcula la
-   nota por área y genera `diagnosticos/<fecha>/informes/cliente.html` e `interno.html`, que
-   Claude publica como artifacts.
+   nota por área y genera `diagnosticos/<fecha>/informes/cliente.html` e `interno.html` y, si
+   marcaste Resumen, `ficha.html` (la tienda de un vistazo), que Claude publica como artifacts.
 5. Escribe `foto/RESUMEN.md` (la ficha de la tienda) y `seo/encabezados.md`, si los marcaste.
 
 Solo para la foto, sin auditoría, usa la skill `ficha-tienda` (`node scripts/foto.mjs`). Las

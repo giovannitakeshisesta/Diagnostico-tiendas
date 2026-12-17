@@ -23,6 +23,7 @@ dentro**, ni oculto. Por eso son dos artifacts distintos y nunca uno con pestañ
 ```bash
 node scripts/diagnostico.mjs unir [--fecha AAAA-MM-DD]       # → hallazgos.json (notas por área, prioridades cliente)
 node scripts/diagnostico.mjs informes [--fecha AAAA-MM-DD]   # → informes/cliente.html e informes/interno.html
+node scripts/diagnostico.mjs ficha [--fecha AAAA-MM-DD]      # → informes/ficha.html (solo con la parte resumen)
 ```
 
 (`node scripts/diagnostico.mjs todo` hace analizar + unir + informes; **cuidado**: `analizar`
@@ -54,6 +55,9 @@ Orden y descripciones:
 
 - `diagnosticos/<fecha>/informes/interno.html` → descripción: «Informe técnico interno del
   diagnóstico SEO de <tienda>».
+- `diagnosticos/<fecha>/informes/ficha.html` (si existe) → título «<tienda> · Ficha de la tienda»,
+  descripción: «La tienda <tienda> de un vistazo: tema, apps, mercados, cifras y menús». Es
+  **interna**, como el informe técnico.
 - `diagnosticos/<fecha>/informes/cliente.html` → descripción: «Resumen del diagnóstico SEO
   de <tienda> para el cliente».
 
@@ -63,7 +67,7 @@ fuera. Para actualizar tras regenerar: volver a publicar **el mismo fichero** co
 del mismo artifact (mantiene la URL). Si es otra sesión, partir de la URL o el identificador del
 artifact existente.
 
-Al entregar, dar las dos URLs y un resumen en 3-5 líneas: nota global, las 3
+Al entregar, dar las URLs (dos, o tres con la ficha) y un resumen en 3-5 líneas: nota global, las 3
 prioridades principales y qué quedó sin datos.
 
 ## Diseño
@@ -71,6 +75,7 @@ prioridades principales y qué quedó sin datos.
 La plantilla es `plantillas/informe.html` (una sola para los dos modos; el script
 rellena `__TITULO__` y `__DATOS__`). Cambios de diseño se hacen ahí, una vez, y valen
 para todos los diagnósticos futuros. **No hay botón móvil/escritorio**: se descartó.
+La ficha tiene su propia plantilla, `plantillas/ficha.html`, con la misma línea visual.
 
 ## Comparar dos diagnósticos
 

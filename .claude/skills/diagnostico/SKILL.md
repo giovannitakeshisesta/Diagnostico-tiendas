@@ -47,7 +47,7 @@ Dos fases: **los scripts descargan y analizan; Claude interpreta, revisa en Chro
 | 5 | Analizar | Claude | `node scripts/diagnostico.mjs analizar` |
 | 6 | Revisión en Chrome (si se marcó) | Claude | `seo-navegador` → `manual.hallazgos.json` |
 | 7 | Velocidad a mano si `rendimiento` quedó `sin_permiso` | Usuario + Claude | captura → `manual.hallazgos.json` |
-| 8 | Unir, generar informes y publicar | Claude | `node scripts/diagnostico.mjs unir` · `informes` → `seo-informe` |
+| 8 | Unir, generar informes y la ficha, y publicar | Claude | `node scripts/diagnostico.mjs unir` · `informes` · `ficha` → `seo-informe` |
 | 9 | `RESUMEN.md` y encabezados (si se marcaron) | Claude | `ficha-tienda` |
 
 ### 1. Preguntas (siempre antes de pedir el acceso)
@@ -147,7 +147,7 @@ diagnosticos/<AAAA-MM-DD>/
   foto-meta.json      copia de foto/datos/_meta.json: de qué foto salió
   analisis/           <fuente>.hallazgos.json de cada análisis + manual.hallazgos.json
   hallazgos.json      unión + notas por área (fuente de los dos informes)
-  informes/           cliente.html e interno.html
+  informes/           cliente.html, interno.html y ficha.html (si se marcó Resumen)
 ```
 
 - `analizar` rehace `analisis/`, pero **conserva `manual.hallazgos.json`** (lo escribe Claude a
@@ -174,10 +174,20 @@ como «sin datos» y el diagnóstico cuenta como completo.
 ```bash
 node scripts/diagnostico.mjs unir        # → hallazgos.json (notas, prioridades de cliente)
 node scripts/diagnostico.mjs informes    # → informes/cliente.html e interno.html
-node scripts/diagnostico.mjs todo        # analizar + unir + informes de una vez
+node scripts/diagnostico.mjs ficha       # → informes/ficha.html (solo con la parte resumen)
+node scripts/diagnostico.mjs todo        # analizar + unir + informes + ficha de una vez
 ```
 
-Revisar y publicar los dos informes como artifacts: skill `seo-informe`.
+Revisar y publicar los dos informes y la ficha como artifacts: skill `seo-informe`.
+
+**La ficha de la tienda** (`informes/ficha.html`) es la tienda de un vistazo para quien no la
+conoce: identidad (plan, dominio, idiomas, contraseña solo si la tiene, tema original o modificado,
+apps detectadas), mercados y moneda, cifras de productos, colecciones, páginas y blog (con sus
+metacampos y plantillas en uso) y el mapa de menús de cabecera y pie en árbol, con los enlaces
+rotos, vacíos y externos marcados y si el menú del móvil es distinto. Lee `foto/` directamente
+(no necesita `analizar`) y solo se genera si se marcó **Resumen**. Sin la parte Tema o Productos,
+esos datos salen como «sin datos: marcar …». Diseño:
+`docs/superpowers/specs/2026-12-17-ficha-visual-design.md`.
 
 **R19 — respuestas a preguntas expresas del cliente.** Los hallazgos `info` no entran en las
 8 prioridades. Los que responden a algo que el cliente pidió saber salen en el informe de cliente

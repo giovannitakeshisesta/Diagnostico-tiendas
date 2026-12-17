@@ -67,3 +67,11 @@ test('leerCabecera trata `# Scopes: -` como lista vacía (CRLF incluido)', () =>
   assert.deepEqual(leerCabecera('# Parte: login\r\n# Scopes: -\r\nquery X { shop { id } }').scopes, []);
   assert.deepEqual(leerCabecera('# Scopes: -\nquery X { shop { id } }').scopes, []);
 });
+
+test('mercados.graphql conserva parte base y scopes de lectura y pide moneda y direcciones', async () => {
+  const { readFileSync } = await import('node:fs');
+  const texto = readFileSync(new URL('../graphql/foto/mercados.graphql', import.meta.url), 'utf8');
+  assert.deepEqual(leerCabecera(texto), { parte: 'base', scopes: ['read_markets', 'read_locales', 'read_markets_home'] });
+  assert.match(texto, /currencySettings\s*\{\s*baseCurrency\s*\{\s*currencyCode\s+currencyName\s*\}\s*localCurrencies\s*\}/);
+  assert.match(texto, /webPresences\(first:\s*\d+\)\s*\{\s*nodes\s*\{\s*rootUrls\s*\{\s*locale\s+url\s*\}/);
+});

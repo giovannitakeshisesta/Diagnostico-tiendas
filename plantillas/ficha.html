@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITULO__</title>
+<meta name="claude:search" content="Ficha de una tienda online de un vistazo: identidad, tema y apps, mercados y moneda, cifras de productos, colecciones, páginas y blog, y el mapa de menús de cabecera y pie en árbol. Para conocer rápido una tienda que no se conoce.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Ficha de la tienda: misma línea visual que plantillas/informe.html.
+   Orden: identidad → cifras → mercados → mapa de menús. Todo se pinta con textContent. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #141a21; --muted: #5a6573; --line: #dfe4ea;
+  --accent: #1d6b58; --accent-soft: #e3f1ec;
+  --ok: #2b8a57; --warn: #b7800a; --bad: #c2412d; --info: #5a6f8c;
+  --ok-soft: #e5f3ea; --warn-soft: #fbf1dc; --bad-soft: #fbe7e3; --info-soft: #e8edf4;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1215; --surface: #161b20; --ink: #e6eaee; --muted: #98a3ae; --line: #283039;
+  --accent: #52b796; --accent-soft: #15302a;
+  --ok: #4cb87d; --warn: #e0a838; --bad: #ec6f5a; --info: #8ea4c4;
+  --ok-soft: #14291e; --warn-soft: #2e2512; --bad-soft: #331914; --info-soft: #1b2330;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1215; --surface: #161b20; --ink: #e6eaee; --muted: #98a3ae; --line: #283039;
+  --accent: #52b796; --accent-soft: #15302a;
+  --ok: #4cb87d; --warn: #e0a838; --bad: #ec6f5a; --info: #8ea4c4;
+  --ok-soft: #14291e; --warn-soft: #2e2512; --bad-soft: #331914; --info-soft: #1b2330;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(28px, 4.2vw, 44px); font-weight: 700; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; font-family: var(--f-body); }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-size: 13px; overflow-wrap: anywhere; }
+.eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+section { display: grid; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.sin-datos { color: var(--muted); font-style: italic; }
+
+/* Identidad */
+.hero { display: grid; gap: 12px; }
+.dominio { font: 500 14px var(--f-mono); color: var(--accent); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font: 500 12px/1.6 var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap; }
+.chip.aviso { background: var(--warn-soft); border-color: var(--warn); }
+.chip.ok { background: var(--ok-soft); border-color: transparent; }
+.chip.mod { background: var(--info-soft); border-color: transparent; }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.nota { font-size: 13px; color: var(--muted); }
+
+/* Cifras */
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.cifra .valor { font: 700 40px/1 var(--f-display); }
+.cifra dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.cifra dt { color: var(--muted); }
+.cifra dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.apps { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.cifra ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+details summary { cursor: pointer; font-size: 13px; color: var(--accent); font-weight: 500; }
+details[open] summary { margin-bottom: 6px; }
+
+/* Mercados */
+.tabla-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+/* Mapa */
+.zonas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.zona { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.menu-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; }
+.arbol, .arbol ul { margin: 0; padding: 0; list-style: none; }
+.arbol ul { margin-left: 10px; padding-left: 12px; border-left: 1px solid var(--line); }
+.arbol li { padding: 3px 0; overflow-wrap: anywhere; }
+.estado { font: 500 11px var(--f-mono); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+.estado.roto { background: var(--bad-soft); color: var(--bad); }
+.estado.vacio { background: var(--warn-soft); color: var(--warn); }
+.estado.externo { background: var(--info-soft); color: var(--info); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--muted); align-items: center; }
+.movil { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('datos').textContent);
+  const app = document.getElementById('app');
+
+  // h('div.clase', { atributos }, hijos…): construye nodos; el texto siempre va como textContent.
+  function h(sel, attrs, ...hijos) {
+    const [tag, ...clases] = sel.split('.');
+    const n = document.createElement(tag || 'div');
+    if (clases.length) n.className = clases.join(' ');
+    // Solo un objeto plano son atributos; cualquier otra cosa (texto, 0, nodo, lista) es un hijo.
+    if (attrs == null || typeof attrs !== 'object' || attrs instanceof Node || Array.isArray(attrs)) { hijos.unshift(attrs); attrs = null; }
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+    const poner = (x) => {
+      if (x == null || x === false) return;
+      if (Array.isArray(x)) return x.forEach(poner);
+      n.append(x instanceof Node ? x : document.createTextNode(String(x)));
+    };
+    hijos.forEach(poner);
+    return n;
+  }
+  const M_ = D.motivos || {};
+  const sinDatos = (motivo) => h('p.sin-datos', `sin datos: ${motivo || 'no está en la foto'}`);
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const ESTADO_PRODUCTO = { ACTIVE: 'activos', DRAFT: 'borradores', ARCHIVED: 'archivados', UNLISTED: 'ocultos' };
+  const ESTADO_MERCADO = { ACTIVE: 'Activo', DRAFT: 'Borrador' };
+  const fecha = (() => {
+    try { return new Date(D.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch { return D.fecha || ''; }
+  })();
+
+  // ---------------------------------------------------------------- identidad --
+  function identidad() {
+    const I = D.identidad;
+    const chips = h('div.chips',
+      I.plan && h('span.chip', `Plan ${I.plan}`),
+      I.idiomas.principal && h('span.chip', `Idioma: ${I.idiomas.principal}`),
+      I.idiomas.otros.length ? h('span.chip', `También: ${I.idiomas.otros.join(', ')}`) : null,
+      I.contraseña ? h('span.chip.aviso', 'Tienda cerrada con contraseña') : null);
+
+    let tema;
+    if (!I.tema) tema = sinDatos(M_.tema);
+    else {
+      const t = I.tema;
+      tema = [
+        h('p', h('strong', t.nombre || '—'),
+          t.base ? h('span.muted', ` · basado en ${t.base}${t.version ? ' ' + t.version : ''}`) : null),
+        h('div.chips', h(t.estado === 'original' ? 'span.chip.ok' : 'span.chip.mod', t.estado === 'original' ? 'Original de la Theme Store' : 'Modificado')),
+        t.motivos.map((m) => h('p.nota', m)),
+      ];
+    }
+
+    let apps;
+    if (!I.apps) apps = sinDatos(M_.tema);
+    else apps = [
+      I.apps.length
+        ? h('ul.apps', I.apps.map((a) => h('li', h('strong', a.nombre), h('span.muted', ` · visto en ${a.fuentes.join(', ')}`))))
+        : h('p.muted', 'No se ha detectado ninguna.'),
+      h('p.nota', 'Detectadas por lo que dejan en el tema y en los datos: puede haber más.'),
+    ];
+
+    return h('header.hero',
+      h('span.eyebrow', `Ficha de la tienda · foto del ${fecha}`),
+      h('h1', I.nombre || 'Tienda'),
+      I.dominio && h('span.dominio', I.dominio),
+      chips,
+      h('div.dos',
+        h('div.card', h('h3', 'Tema'), tema),
+        h('div.card', h('h3', 'Apps detectadas'), apps)));
+  }
+
+  // ------------------------------------------------------------------- cifras --
+  function filas(pares) {
+    return h('dl', pares.filter(Boolean).map(([k, v]) => [h('dt', k), h('dd', v)]));
+  }
+  const metacampos = (m) => ['Metacampos', `${m.definidos} definidos · ${m.conValor} con valor`];
+  function plantillas(p, motivoSinUso) {
+    if (!p) return ['Plantillas', `sin datos: ${M_.tema || 'no está en la foto'}`];
+    const uso = p.enUso == null ? `en uso: sin datos (${motivoSinUso})` : `${p.enUso} en uso`;
+    return ['Plantillas', `${p.total} · ${uso}`];
+  }
+  function sinUso(p) {
+    if (!p || !p.sinUso.length) return null;
+    return h('details', h('summary', `Plantillas sin uso (${p.sinUso.length})`), h('ul', p.sinUso.map((s) => h('li.mono', s))));
+  }
+  function cifra(titulo, valor, ...resto) {
+    return h('div.card.cifra', h('span.eyebrow', titulo), h('span.valor.num', valor ?? '—'), resto);
+  }
+  function cifras() {
+    const C = D.catalogo, K = D.contenido, P = C.productos;
+    let estados = null;
+    if (P.activos == null) estados = ['Estados', `sin datos: ${M_.productos || 'no está en la foto'}`];
+    else {
+      const otros = Object.entries(P.noActivos).map(([s, n]) => `${n} ${ESTADO_PRODUCTO[s] || s.toLowerCase()}`);
+      estados = ['Estados', [`${P.activos} activos`, ...otros].join(' · ')];
+    }
+    const blogs = !K.blogs ? sinDatos(M_.blogs) : K.blogs.length
+      ? h('ul', K.blogs.map((b) => h('li', h('strong', b.titulo), ' — ',
+          b.vacio ? h('span.estado.vacio', 'vacío') : `${plural(b.publicados, 'publicado', 'publicados')} · ${plural(b.borradores, 'borrador', 'borradores')}`)))
+      : null;
+    return h('section', h('h2', 'Cifras'),
+      h('div.cifras',
+        cifra('Productos', P.total, filas([estados, metacampos(C.metacampos), plantillas(C.plantillas, M_.productos)]), sinUso(C.plantillas)),
+        cifra('Colecciones', K.colecciones.total, filas([metacampos(K.colecciones.metacampos), plantillas(K.colecciones.plantillas, M_.colecciones)]), sinUso(K.colecciones.plantillas)),
+        cifra('Páginas', K.paginas.total, filas([plantillas(K.paginas.plantillas, M_.paginas)]), sinUso(K.paginas.plantillas)),
+        cifra('Blog', !K.blogs ? null : K.blogs.length ? plural(K.blogs.length, 'blog', 'blogs') : 'No', blogs)));
+  }
+
+  // ----------------------------------------------------------------- mercados --
+  function mercados() {
+    const M = D.mercados;
+    const cuerpo = !M.lista ? sinDatos(M_.mercados) : M.lista.length
+      ? h('div.tabla-wrap', h('table',
+          h('thead', h('tr', ['Mercado', 'Estado', 'Moneda', 'Dirección'].map((t) => h('th', t)))),
+          h('tbody', M.lista.map((m) => h('tr',
+            h('td', m.nombre || '—'),
+            h('td', ESTADO_MERCADO[m.estado] || m.estado || '—'),
+            h('td', m.moneda || '—'),
+            h('td', m.urls.length ? m.urls.map((u) => h('div.mono', u)) : '—'))))))
+      : h('p.muted', 'La tienda no tiene mercados configurados.');
+    return h('section', h('h2', 'Mercados y moneda'),
+      M.monedaTienda && h('p.muted', `Moneda de la tienda: ${M.monedaTienda}`), cuerpo);
+  }
+
+  // --------------------------------------------------------------------- mapa --
+  const ETIQUETA = { roto: 'roto', vacio: 'vacío', externo: 'externo' };
+  function arbol(nodos) {
+    return h('ul', nodos.map((n) => h('li',
+      { title: n.url || null },
+      n.titulo || '(sin título)',
+      ETIQUETA[n.estado] ? h(`span.estado.${n.estado}`, n.motivo ? `${ETIQUETA[n.estado]}: ${n.motivo}` : ETIQUETA[n.estado]) : null,
+      n.hijos.length ? arbol(n.hijos) : null)));
+  }
+  function menu(m) {
+    return h('div.card',
+      h('div.menu-cab', h('h3', m.titulo || m.handle), h('span.mono.muted', m.handle)),
+      m.noExiste ? h('p.sin-datos', 'El tema apunta a este menú, pero no existe en la tienda.')
+        : m.arbol.length ? h('div.arbol', arbol(m.arbol)) : h('p.muted', 'Menú vacío.'));
+  }
+  function movil(x) {
+    if (!x) return null;
+    const como = x.metodo === 'tema' ? ' (el tema tiene un ajuste de menú propio para el móvil)'
+      : x.metodo === 'html' ? ' (comparando los enlaces del menú y del cajón móvil en la portada)' : '';
+    const texto = x.estado === 'mismo' ? 'Móvil y escritorio usan el mismo menú'
+      : x.estado === 'distinto' ? `El menú del móvil es distinto del de escritorio${x.menu ? ': ' + x.menu : ''}`
+      : 'No se ha podido determinar si el menú del móvil es distinto del de escritorio';
+    return h('p.movil', texto + como + '.');
+  }
+  function mapa() {
+    const M = D.mapa;
+    if (!M.menus) return h('section', h('h2', 'Mapa de menús'), sinDatos(M_.menus));
+    const zona = (z, titulo) => {
+      const lista = M.menus.filter((m) => m.zona === z);
+      return lista.length ? h('div.zona', h('span.eyebrow', titulo), lista.map(menu)) : null;
+    };
+    const otros = M.menus.filter((m) => m.zona === null);
+    return h('section', h('h2', 'Mapa de menús'),
+      h('div.leyenda', 'Enlaces marcados:', h('span.estado.roto', 'roto'), 'lleva a algo que no existe ·',
+        h('span.estado.vacio', 'vacío'), 'colección o blog sin contenido ·', h('span.estado.externo', 'externo'), 'sale de la tienda'),
+      M.conTema ? movil(M.movil) : sinDatos(`${M_.tema || 'el tema no tiene cabecera ni pie en grupos de secciones'}: hace falta para saber qué menús van en la cabecera y el pie, y comparar el menú móvil`),
+      M.conTema ? h('div.zonas', zona('cabecera', 'Cabecera'), zona('pie', 'Pie')) : null,
+      otros.length ? h('div.zona', h('span.eyebrow', M.conTema ? 'Otros menús' : 'Menús'), h('div.zonas', otros.map(menu))) : null,
+      !M.menus.length ? h('p.muted', 'La tienda no tiene menús.') : null);
+  }
+
+  app.append(identidad(), cifras(), mercados(), mapa(),
+    h('footer', `Datos de la foto del ${fecha}, solo lectura. Las cifras salen del Admin de Shopify y del tema publicado.`));
+})();
+</script>
+</body>
+</html>

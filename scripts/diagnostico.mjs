@@ -2,11 +2,12 @@
 // No toca la tienda ni la red: lee foto/ (y la web grabada en foto/web/) y escribe en
 // diagnosticos/<fecha>/.
 //
-// Uso: node scripts/diagnostico.mjs <analizar|unir|informes|todo> [--fecha AAAA-MM-DD]
+// Uso: node scripts/diagnostico.mjs <analizar|unir|informes|ficha|todo> [--fecha AAAA-MM-DD]
 //   analizar → materializa foto/ en datos/ y lanza los análisis de las partes de la foto
 //   unir     → analisis/*.hallazgos.json → hallazgos.json
 //   informes → hallazgos.json → informes/cliente.html + informes/interno.html
-//   todo     → los tres, en orden
+//   ficha    → foto/ → informes/ficha.html (la tienda de un vistazo; solo si la foto tiene la parte resumen)
+//   todo     → los cuatro, en orden (la ficha la última: analizar borra informes/)
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -25,9 +26,10 @@ import { revisarSitemap } from './diagnostico/revisar-sitemap.mjs';
 import { revisarUrls } from './diagnostico/revisar-urls.mjs';
 import { unirHallazgos } from './diagnostico/unir-hallazgos.mjs';
 import { generarInformes } from './diagnostico/generar-informes.mjs';
+import { generarFicha } from './diagnostico/ficha.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PASOS = ['analizar', 'unir', 'informes', 'todo'];
+const PASOS = ['analizar', 'unir', 'informes', 'ficha', 'todo'];
 const hoy = () => new Date().toISOString().slice(0, 10);
 
 // Análisis síncronos (solo leen datos/) y análisis web (reproducen lo grabado).
@@ -127,7 +129,13 @@ export async function runDiagnostico({ rootDir = RAIZ, paso = 'todo', fecha = ho
   }
   if (paso === 'unir' || paso === 'todo') unirHallazgos(dir);
   if (paso === 'informes' || paso === 'todo') generarInformes(dir, { rootDir });
-  return { dir, hallazgos: contar(dir), avisos };
+  // La ficha va la última: `analizar` borra informes/.
+  let ficha = null;
+  if (paso === 'ficha' || paso === 'todo') {
+    ficha = generarFicha(dir, { rootDir });
+    if (!ficha) avisos.push('La foto no tiene la parte resumen: no se genera la ficha.');
+  }
+  return { dir, hallazgos: contar(dir), avisos, ficha };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
@@ -136,7 +144,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const i = args.indexOf('--fecha');
   const fecha = i >= 0 ? args[i + 1] : hoy();
   if (i >= 0 && !/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) throw new Error('--fecha debe ser AAAA-MM-DD');
-  const { dir, hallazgos, avisos } = await runDiagnostico({ rootDir: RAIZ, paso, fecha });
+  const { dir, hallazgos, avisos, ficha } = await runDiagnostico({ rootDir: RAIZ, paso, fecha });
   for (const a of avisos) console.log(`Aviso: ${a}`);
-  console.log(`${paso}: ${hallazgos} hallazgos → ${dir}`);
+  if (paso !== 'ficha') console.log(`${paso}: ${hallazgos} hallazgos → ${dir}`);
+  if (ficha) console.log(`Ficha de la tienda → ${ficha}`);
 }

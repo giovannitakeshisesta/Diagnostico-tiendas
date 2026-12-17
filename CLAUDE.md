@@ -296,14 +296,15 @@ revisa, en `docs/checklist-auditoria-seo.md`.
 
 ```
 node scripts/foto.mjs --partes … [--estimar | --scopes]       # descarga a foto/
-node scripts/diagnostico.mjs <analizar|unir|informes|todo> [--fecha AAAA-MM-DD]
+node scripts/diagnostico.mjs <analizar|unir|informes|ficha|todo> [--fecha AAAA-MM-DD]
 ```
 
 - **Flujo:** preguntas con casillas (qué obtener y qué incluir) → acceso con los scopes de
   `--scopes` → `--estimar` (si es grande, preguntar) → descarga → `analizar` → revisión en
-  Chrome si se marcó → `unir` e `informes` → publicar como artifacts (`seo-informe`).
+  Chrome si se marcó → `unir`, `informes` y `ficha` → publicar como artifacts (`seo-informe`).
 - **Salida:** `diagnosticos/<fecha>/` con `partes.json`, `foto-meta.json`, `analisis/`,
-  `hallazgos.json` e `informes/`. `manual.hallazgos.json` (Chrome, velocidad a mano) se
+  `hallazgos.json` e `informes/` (`cliente.html`, `interno.html` y, con la parte `resumen`,
+  `ficha.html`: la tienda de un vistazo, leída directamente de `foto/`). `manual.hallazgos.json` (Chrome, velocidad a mano) se
   conserva al rehacer `analizar`. Fuera de git.
 - **El análisis no usa la red:** reproduce lo que grabó la foto en `foto/web/`. Si se cambia
   `--productos` o `--url`, hay que rehacer la foto con `--solo web`.

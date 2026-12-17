@@ -226,3 +226,26 @@ test('idiomas con la web cerrada por contraseña: se omite con aviso', async () 
   assert.ok(!existsSync(join(r.dir, 'analisis', 'idiomas.hallazgos.json')));
   assert.ok(r.avisos.some((a) => /idiomas/.test(a)));
 });
+
+test('todo genera la ficha la última si se marcó Resumen', async () => {
+  const root = fotoFalsa({ partes: ['seo', 'resumen'], web: { [`${BASE}/`]: { html: HOME } } });
+  const { r } = await sinRed(() => runDiagnostico({ rootDir: root, paso: 'todo', fecha: FECHA }));
+  assert.ok(existsSync(join(r.dir, 'informes', 'cliente.html')));
+  assert.equal(r.ficha, join(r.dir, 'informes', 'ficha.html'));
+  assert.ok(existsSync(r.ficha));
+});
+
+test('todo sin Resumen no genera la ficha y lo avisa', async () => {
+  const root = fotoFalsa({ partes: ['seo'], web: { [`${BASE}/`]: { html: HOME } } });
+  const { r } = await sinRed(() => runDiagnostico({ rootDir: root, paso: 'todo', fecha: FECHA }));
+  assert.equal(r.ficha, null);
+  assert.ok(!existsSync(join(r.dir, 'informes', 'ficha.html')));
+  assert.ok(r.avisos.some((a) => /resumen/i.test(a)));
+});
+
+test('paso ficha funciona sin haber pasado por analizar', async () => {
+  const root = fotoFalsa({ partes: ['resumen'] });
+  const r = await runDiagnostico({ rootDir: root, paso: 'ficha', fecha: FECHA });
+  assert.ok(existsSync(join(r.dir, 'informes', 'ficha.html')));
+  assert.ok(!existsSync(join(r.dir, 'hallazgos.json')));
+});

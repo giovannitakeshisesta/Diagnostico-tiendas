@@ -3,6 +3,8 @@
 # Foto: mercados y presencias web (dominio/subcarpeta y URL raíz por idioma).
 # Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/markets
 # Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/webPresences
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Market (currencySettings, webPresences)
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketCurrencySettings
 # Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/mercados.graphql --json)
 query Mercados {
   markets(first: 100) {
@@ -12,6 +14,8 @@ query Mercados {
       handle
       status
       type
+      currencySettings { baseCurrency { currencyCode currencyName } localCurrencies }
+      webPresences(first: 10) { nodes { rootUrls { locale url } } }
     }
     pageInfo { hasNextPage }
   }

@@ -53,6 +53,11 @@ seo/encabezados.md auditoría de encabezados (la escribe Claude)
 6. Comprobar 3 recuentos del resumen (productos, colecciones, páginas) contra los
    `*Count` de `foto/datos/tienda.json`.
 
+La **ficha visual** (`diagnosticos/<fecha>/informes/ficha.html`, con
+`node scripts/diagnostico.mjs ficha`) es la misma tienda en una página de un vistazo, para
+publicar como artifact (skill `seo-informe`). `RESUMEN.md` sigue siendo la ficha técnica, más
+completa.
+
 ## 2. Responder preguntas
 
 - Primero `foto/RESUMEN.md`; si no basta, bajar a `foto/datos/`, `foto/tema/`, `foto/html/` o `foto/web/`.
