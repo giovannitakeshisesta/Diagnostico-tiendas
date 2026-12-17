@@ -104,3 +104,32 @@ test('sin hallazgos.json falla con un error claro y no escribe informes', () => 
   assert.throws(() => generarInformes(dir), /hallazgos\.json/);
   assert.ok(!existsSync(join(dir, 'informes')));
 });
+
+// El script de la plantilla no lo ejecuta ningún otro test: un error ahí deja el informe en blanco.
+import { ejecutarInforme } from './plantilla-dom.mjs';
+
+test('el script de informe.html se ejecuta sin errores en los dos modos y pinta los hallazgos', () => {
+  const dir = carpetaConInformes();
+  const cliente = ejecutarInforme(readFileSync(join(dir, 'informes', 'cliente.html'), 'utf8'));
+  assert.equal(cliente.documentElement.dataset.modo, 'cliente');
+  assert.match(cliente.app.innerHTML, /Mejorar los titulos/);
+  const interno = ejecutarInforme(readFileSync(join(dir, 'informes', 'interno.html'), 'utf8'));
+  assert.match(interno.app.innerHTML, /Titulo de un hallazgo solo interno|f-texto/);
+  assert.equal(interno.elemento('contador').textContent, '3 de 3');
+  assert.match(interno.elemento('lista').innerHTML, /Titulo de un hallazgo solo interno/);
+  // los filtros responden
+  interno.elemento('f-sev').value = 'alta';
+  interno.elemento('f-sev').escuchas.input();
+  assert.equal(interno.elemento('contador').textContent, '1 de 3');
+});
+
+test('los informes son documentos HTML completos (DOCTYPE, viewport y claude:search tras el título)', () => {
+  const dir = carpetaConInformes();
+  for (const f of ['cliente.html', 'interno.html']) {
+    const html = readFileSync(join(dir, 'informes', f), 'utf8');
+    assert.match(html, /^<!DOCTYPE html>/);
+    assert.match(html, /<meta name="viewport" content="width=device-width/);
+    assert.match(html, /<\/title>\r?\n<meta name="claude:search"/);
+    assert.match(html, /<\/html>\s*$/);
+  }
+});
