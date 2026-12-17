@@ -1,0 +1,12 @@
+# Idiomas de la tienda (para saber si debe haber hreflang y cuántas versiones).
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/shopLocales
+# Scope: read_locales
+# Uso: node scripts/exportar.mjs graphql/auditoria/shop-locales.graphql <salida.json>
+query AuditShopLocales {
+  shopLocales {
+    locale
+    name
+    primary
+    published
+  }
+}

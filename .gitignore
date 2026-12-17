@@ -1,0 +1,40 @@
+# Shopify CLI
+.shopify/
+
+# Tienda del proyecto (cada copia de la plantilla tiene la suya)
+.env
+.env.*
+!.env.example
+
+# Copias de seguridad del contenido de la tienda (pueden contener datos reales)
+backups/*
+!backups/.gitkeep
+
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# Claude Code (ajustes locales de cada maquina; skills y settings.json SI se versionan)
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# Foto de la tienda y auditorías: datos de un cliente concreto (spec 7.8)
+/foto/
+/seo/
+
+# Registro de trabajo de superpowers
+.superpowers/
+
+# Diagnósticos: datos de un cliente concreto
+/diagnosticos/

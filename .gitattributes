@@ -1,0 +1,2 @@
+# El guardián (hook) es bash: con CRLF deja de funcionar al clonar en Windows.
+*.sh text eol=lf

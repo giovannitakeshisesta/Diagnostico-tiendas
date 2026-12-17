@@ -1,0 +1,21 @@
+# Parte: tema
+# Scopes: read_themes
+# Foto: listado de TODOS los ficheros de un tema (sin contenido). SOLO LECTURA.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/theme
+# Uso: lo ejecuta scripts/foto.mjs con {"id": "<gid del tema MAIN>"}; pagina con $cursor.
+query TemaFicheros($id: ID!, $cursor: String) {
+  theme(id: $id) {
+    id
+    name
+    files(first: 250, after: $cursor) {
+      nodes {
+        filename
+        size
+        checksumMd5
+        contentType
+        updatedAt
+      }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}

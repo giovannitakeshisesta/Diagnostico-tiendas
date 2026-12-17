@@ -1,0 +1,29 @@
+# Parte: base
+# Scopes: read_markets,read_locales,read_markets_home
+# Foto: mercados y presencias web (dominio/subcarpeta y URL raíz por idioma).
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/markets
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/webPresences
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/mercados.graphql --json)
+query Mercados {
+  markets(first: 100) {
+    nodes {
+      id
+      name
+      handle
+      status
+      type
+    }
+    pageInfo { hasNextPage }
+  }
+  webPresences(first: 50) {
+    nodes {
+      id
+      subfolderSuffix
+      domain { host }
+      defaultLocale { locale name }
+      alternateLocales { locale name }
+      rootUrls { locale url }
+    }
+    pageInfo { hasNextPage }
+  }
+}

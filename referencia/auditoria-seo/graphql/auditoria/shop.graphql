@@ -1,0 +1,19 @@
+# Datos generales de la tienda: dominio público (la base de todas las URLs a
+# revisar), meta description de la home y moneda.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Shop
+# Scope: ninguno extra (Shop es accesible con cualquier token).
+# Uso: node scripts/exportar.mjs graphql/auditoria/shop.graphql <salida.json>
+query AuditShop {
+  shop {
+    name
+    myshopifyDomain
+    url
+    description
+    currencyCode
+    primaryDomain {
+      host
+      url
+      sslEnabled
+    }
+  }
+}

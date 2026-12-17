@@ -1,0 +1,21 @@
+# Ejecuta una consulta ShopifyQL (estadísticas de la tienda) y devuelve la tabla.
+# Se usa para el rendimiento real (dataset web_performance: LCP, CLS, INP, FCP,
+# TTFB de visitantes reales). Las consultas están en graphql/auditoria/shopifyql/.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery
+#      https://shopify.dev/docs/api/shopifyql/latest/schemas/sessions_and_behavior/web_performance
+# Scope: read_reports
+# Uso: lo lanza scripts/exportar-todo.mjs con cada fichero .shopifyql
+query AuditShopifyql($q: String!) {
+  shopifyqlQuery(query: $q) {
+    tableData {
+      columns {
+        name
+        dataType
+        displayName
+      }
+      rows
+    }
+    parseErrors
+    parseWarnings
+  }
+}

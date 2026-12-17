@@ -1,0 +1,63 @@
+# Parte: productos
+# Scopes: read_products
+# (el validador añade read_files,read_themes,read_orders... por la interfaz Media: son alternativas; leer media de producto solo exige read_products)
+# Foto: todos los productos con variantes, imágenes, metacampos y colecciones (bulk operation).
+# Límites (https://shopify.dev/docs/api/usage/bulk-operations/queries): máx. 5 conexiones y 2 niveles de anidación; aquí 4 conexiones de 1 nivel.
+# Doc: https://shopify.dev/docs/api/usage/bulk-operations/queries
+# Uso: lo ejecuta scripts/foto.mjs con `shopify store bulk execute ... --watch --output-file`.
+# Cada nodo hijo lleva `id` para que el adaptador distinga su tipo por el gid.
+query Productos {
+  products {
+    edges {
+      node {
+        id
+        legacyResourceId
+        handle
+        title
+        status
+        publishedAt
+        createdAt
+        updatedAt
+        productType
+        vendor
+        tags
+        description
+        seo { title description }
+        category { fullName }
+        templateSuffix
+        onlineStoreUrl
+        totalInventory
+        tracksInventory
+        hasOutOfStockVariants
+        hasOnlyDefaultVariant
+        variantsCount { count }
+        mediaCount { count }
+        featuredMedia {
+          mediaContentType
+          ... on MediaImage {
+            alt
+            image { url width height }
+          }
+        }
+        variants {
+          edges { node { id title sku price compareAtPrice availableForSale inventoryQuantity barcode } }
+        }
+        media {
+          edges {
+            node {
+              id
+              mediaContentType
+              ... on MediaImage { alt }
+            }
+          }
+        }
+        metafields {
+          edges { node { id namespace key type } }
+        }
+        collections {
+          edges { node { id handle } }
+        }
+      }
+    }
+  }
+}

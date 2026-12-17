@@ -1,0 +1,28 @@
+# Parte: base
+# Scopes: read_content,read_online_store_pages
+# Foto: artículos de todos los blogs, su plantilla y sus metacampos.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/articles
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/articulos.graphql --json)
+query Articulos($cursor: String) {
+  articles(first: 250, after: $cursor) {
+    nodes {
+      id
+      handle
+      title
+      blog { title handle }
+      templateSuffix
+      isPublished
+      publishedAt
+      updatedAt
+      tags
+      summary
+      body
+      author { name }
+      image { altText url }
+      seoTitle: metafield(namespace: "global", key: "title_tag") { value }
+      seoDescription: metafield(namespace: "global", key: "description_tag") { value }
+      metafields(first: 50) { nodes { namespace key type } }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}

@@ -1,0 +1,19 @@
+# Todos los metacampos de unos cuantos artículos. Sirve para comprobar qué sobrevive
+# a una escritura parcial con metafieldsSet.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Article#field-metafields
+query ArticlesMetafieldsAll($first: Int = 5) {
+  articles(first: $first, sortKey: PUBLISHED_AT, reverse: true) {
+    nodes {
+      id
+      handle
+      metafields(first: 50) {
+        nodes {
+          namespace
+          key
+          type
+          updatedAt
+        }
+      }
+    }
+  }
+}

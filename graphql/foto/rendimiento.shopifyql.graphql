@@ -1,0 +1,22 @@
+# Parte: velocidad
+# Scopes: read_reports
+# Foto: ejecuta una consulta ShopifyQL (estadísticas de la tienda) y devuelve la tabla.
+#   Rendimiento real (dataset web_performance: LCP, CLS, INP, FCP, TTFB de visitantes reales).
+#   Las consultas están en graphql/foto/shopifyql/; las lanza scripts/lib/shopifyql.mjs.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery
+#      https://shopify.dev/docs/api/shopifyql/latest/schemas/sessions_and_behavior/web_performance
+# DIAGNÓSTICO: se quita parseWarnings (no existe en ShopifyqlQueryResponse en 2026-07; validate.mjs lo rechaza).
+# Uso: lo lanza runShopifyql con cada fichero .shopifyql (variable $q).
+query RendimientoShopifyql($q: String!) {
+  shopifyqlQuery(query: $q) {
+    tableData {
+      columns {
+        name
+        dataType
+        displayName
+      }
+      rows
+    }
+    parseErrors
+  }
+}

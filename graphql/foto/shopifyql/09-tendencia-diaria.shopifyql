@@ -1,0 +1,8 @@
+# Evolución diaria de los últimos 30 días (para la gráfica del informe).
+# Las líneas que empiezan por # se quitan antes de enviar la consulta.
+# Dataset: https://shopify.dev/docs/api/shopifyql/latest/schemas/sessions_and_behavior/web_performance
+FROM web_performance
+  SHOW page_loads, lcp_p75_ms, p75_cls, inp_p75_ms
+  TIMESERIES day
+  SINCE startOfDay(-30d) UNTIL endOfDay(-1d)
+  ORDER BY day ASC

@@ -1,0 +1,30 @@
+# Páginas de la tienda. Page NO tiene campo `seo`: su title y meta description
+# se guardan en los metacampos global.title_tag y global.description_tag
+# (vacíos = Shopify usa el título y el inicio del cuerpo).
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Page
+# Scope: read_content (o read_online_store_pages)
+# Uso: node scripts/exportar.mjs graphql/auditoria/pages.graphql <salida.json>
+query AuditPages($first: Int = 100, $after: String) {
+  pages(first: $first, after: $after) {
+    nodes {
+      id
+      title
+      handle
+      isPublished
+      publishedAt
+      updatedAt
+      templateSuffix
+      body
+      seoTitle: metafield(namespace: "global", key: "title_tag") {
+        value
+      }
+      seoDescription: metafield(namespace: "global", key: "description_tag") {
+        value
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

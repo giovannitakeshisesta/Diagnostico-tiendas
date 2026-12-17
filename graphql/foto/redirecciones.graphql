@@ -1,0 +1,15 @@
+# Parte: seo
+# Scopes: read_online_store_navigation
+# Foto: redirecciones de URL (Navegación > Redirecciones): cadenas, bucles y destinos rotos.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/urlRedirects
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/redirecciones.graphql --json)
+query Redirecciones($cursor: String) {
+  urlRedirects(first: 250, after: $cursor) {
+    nodes {
+      id
+      path
+      target
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}

@@ -1,0 +1,18 @@
+# Parte: base
+# Scopes: read_metaobject_definitions
+# Foto: tipos de metaobjeto, sus campos y nº de entradas.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/metaobjectDefinitions
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/metaobjetos-definiciones.graphql --json)
+query MetaobjetosDefiniciones($cursor: String) {
+  metaobjectDefinitions(first: 250, after: $cursor) {
+    nodes {
+      id
+      type
+      name
+      description
+      metaobjectsCount
+      fieldDefinitions { key name required type { name } }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}

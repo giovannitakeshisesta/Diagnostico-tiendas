@@ -1,0 +1,36 @@
+# Colecciones: title/meta (seo), descripción (texto de categoría), imagen y su
+# alt, número de productos (colecciones vacías = páginas finas indexables).
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Collection
+# Scope: read_products
+# Uso: node scripts/exportar.mjs graphql/auditoria/collections.graphql <salida.json>
+query AuditCollections($first: Int = 100, $after: String) {
+  collections(first: $first, after: $after, sortKey: ID) {
+    nodes {
+      id
+      legacyResourceId
+      title
+      handle
+      templateSuffix
+      updatedAt
+      sortOrder
+      description
+      seo {
+        title
+        description
+      }
+      image {
+        altText
+        url
+        width
+        height
+      }
+      productsCount {
+        count
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

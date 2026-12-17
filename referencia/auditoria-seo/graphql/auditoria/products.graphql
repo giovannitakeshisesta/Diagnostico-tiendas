@@ -1,0 +1,90 @@
+# Productos con todo lo que importa para SEO: title/meta (seo), descripción,
+# imágenes y su alt, variantes (precio, stock, SKU, código de barras/GTIN),
+# categoría de la taxonomía, colecciones y URL pública.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Product
+# Scope: read_products
+# Coste: first=20 queda por debajo del límite de 1000 puntos por llamada; no
+# subirlo sin recalcular (media, variantes y colecciones multiplican).
+# Uso: node scripts/exportar.mjs graphql/auditoria/products.graphql <salida.json>
+#      (pagina sola con $after)
+query AuditProducts($first: Int = 20, $after: String, $query: String) {
+  products(first: $first, after: $after, query: $query, sortKey: ID) {
+    nodes {
+      id
+      legacyResourceId
+      title
+      handle
+      status
+      publishedAt
+      onlineStoreUrl
+      templateSuffix
+      createdAt
+      updatedAt
+      vendor
+      productType
+      tags
+      description
+      seo {
+        title
+        description
+      }
+      category {
+        fullName
+      }
+      totalInventory
+      tracksInventory
+      hasOutOfStockVariants
+      hasOnlyDefaultVariant
+      variantsCount {
+        count
+      }
+      mediaCount {
+        count
+      }
+      featuredMedia {
+        mediaContentType
+        ... on MediaImage {
+          alt
+          image {
+            url
+            width
+            height
+          }
+        }
+      }
+      media(first: 5) {
+        nodes {
+          mediaContentType
+          ... on MediaImage {
+            alt
+          }
+        }
+      }
+      variants(first: 10) {
+        nodes {
+          title
+          sku
+          price
+          compareAtPrice
+          availableForSale
+          inventoryQuantity
+          barcodes(first: 1) {
+            nodes {
+              type
+              value
+            }
+          }
+        }
+      }
+      collections(first: 5) {
+        nodes {
+          handle
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

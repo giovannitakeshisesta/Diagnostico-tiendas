@@ -1,0 +1,10 @@
+# Las 25 URLs con peor LCP (p75). Solo URLs con más de 10 cargas.
+# Las líneas que empiezan por # se quitan antes de enviar la consulta.
+# Dataset: https://shopify.dev/docs/api/shopifyql/latest/schemas/sessions_and_behavior/web_performance
+FROM web_performance
+  SHOW page_loads, lcp_p75_ms, lcp_poor_view_count
+  GROUP BY page_type, page_path
+  HAVING page_loads > 10
+  SINCE startOfDay(-30d) UNTIL endOfDay(-1d)
+  ORDER BY lcp_p75_ms DESC
+  LIMIT 25

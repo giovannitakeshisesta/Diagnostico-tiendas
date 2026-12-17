@@ -1,0 +1,42 @@
+# Artículos del blog. Como Page, Article NO tiene campo `seo`: title y meta van
+# en los metacampos global.title_tag y global.description_tag.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Article
+# Scope: read_content
+# Uso: node scripts/exportar.mjs graphql/auditoria/articles.graphql <salida.json>
+query AuditArticles($first: Int = 50, $after: String) {
+  articles(first: $first, after: $after, sortKey: ID) {
+    nodes {
+      id
+      title
+      handle
+      isPublished
+      publishedAt
+      updatedAt
+      templateSuffix
+      tags
+      summary
+      body
+      author {
+        name
+      }
+      blog {
+        title
+        handle
+      }
+      image {
+        altText
+        url
+      }
+      seoTitle: metafield(namespace: "global", key: "title_tag") {
+        value
+      }
+      seoDescription: metafield(namespace: "global", key: "description_tag") {
+        value
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Tema publicado (rol MAIN): id, nombre y fecha. El id se usa en theme-files.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/themes
+# Scope: read_themes (solo lectura; write_themes está prohibido)
+# Uso: node scripts/exportar.mjs graphql/auditoria/theme-main.graphql <salida.json>
+query AuditThemeMain {
+  themes(first: 1, roles: [MAIN]) {
+    nodes {
+      id
+      name
+      role
+      themeStoreId
+      updatedAt
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Parte: base
+# Scopes: read_locales,read_markets_home
+# Foto: idiomas activados en la tienda.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/shopLocales
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/idiomas.graphql --json)
+query Idiomas {
+  shopLocales {
+    locale
+    name
+    primary
+    published
+  }
+}

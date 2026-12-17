@@ -1,0 +1,23 @@
+# Definiciones de metacampo con owner ARTICLE. Sirve para confirmar el tipo de custom.autor
+# y contra qué tipo de metaobjeto valida antes de escribir nada.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/metafieldDefinitions
+# Uso: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" \
+#        --query-file graphql/metafield-definitions-article.graphql --json
+query MetafieldDefinitionsArticle {
+  metafieldDefinitions(ownerType: ARTICLE, first: 50) {
+    nodes {
+      id
+      namespace
+      key
+      name
+      description
+      type {
+        name
+      }
+      validations {
+        name
+        value
+      }
+    }
+  }
+}

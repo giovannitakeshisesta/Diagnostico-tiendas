@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "OPT_OUT_INSTRUMENTATION": "true",
+    "SUPERPOWERS_DISABLE_TELEMETRY": "true"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(shopify version:*)",
+      "Bash(shopify search:*)",
+      "Bash(shopify doc search:*)",
+      "Bash(shopify doc fetch:*)",
+      "Bash(shopify store info:*)",
+      "Bash(shopify store list:*)"
+    ],
+    "deny": [
+      "Bash(shopify app:*)",
+      "Bash(shopify theme:*)",
+      "Bash(shopify hydrogen:*)",
+      "Bash(shopify store create:*)",
+      "Bash(curl *myshopify.com/admin*)",
+      "Bash(curl *admin/api*graphql*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-shopify-store.sh\"",
+            "shell": "bash",
+            "timeout": 10,
+            "statusMessage": "Verificando tienda Shopify..."
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "shopify-ai-toolkit@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true
+  }
+}

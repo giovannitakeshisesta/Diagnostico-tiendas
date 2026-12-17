@@ -1,0 +1,17 @@
+# Parte: base
+# Scopes: read_online_store_navigation
+# Foto: menús de navegación con sus 3 niveles.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/menus
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/menus.graphql --json)
+query Menus {
+  menus(first: 50) {
+    nodes {
+      id
+      handle
+      title
+      isDefault
+      items { id title type url resourceId tags items { id title type url resourceId tags items { id title type url resourceId tags } } }
+    }
+    pageInfo { hasNextPage }
+  }
+}

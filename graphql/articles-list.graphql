@@ -1,0 +1,36 @@
+# Lista artículos, opcionalmente filtrados con la sintaxis de búsqueda de Shopify.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/articles
+# Uso: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" \
+#        --query-file graphql/articles-list.graphql \
+#        --variable-file graphql/vars/articles-list.json --json
+query ArticlesList($first: Int = 25, $query: String, $after: String) {
+  articles(
+    first: $first
+    query: $query
+    after: $after
+    sortKey: PUBLISHED_AT
+    reverse: true
+  ) {
+    nodes {
+      id
+      title
+      handle
+      isPublished
+      publishedAt
+      updatedAt
+      tags
+      author {
+        name
+      }
+      blog {
+        id
+        title
+        handle
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

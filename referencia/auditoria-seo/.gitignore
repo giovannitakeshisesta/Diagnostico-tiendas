@@ -1,0 +1,28 @@
+# Shopify CLI
+.shopify/
+
+# Tienda del proyecto (cada copia tiene la suya)
+.env
+.env.*
+
+# Datos descargados de la tienda (datos reales: no se suben)
+auditorias/*/datos/
+
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# Claude Code (ajustes locales de cada máquina; skills y settings.json SÍ se versionan)
+.claude/settings.local.json
+
+# Logs
+*.log

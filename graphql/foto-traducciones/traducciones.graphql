@@ -1,0 +1,17 @@
+# Parte: traducciones
+# Scopes: read_translations
+# Foto: contenido traducible de un tipo de recurso y sus traducciones a un idioma (revisión de traducciones, nivel intermedio).
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/translatableResources
+#      https://shopify.dev/docs/api/admin-graphql/latest/enums/TranslatableResourceType
+# Uso: lo ejecuta scripts/lib/traducciones.mjs, un tipo y un idioma cada vez, con variables
+#      {"resourceType": "PRODUCT", "locale": "en"} (no va en graphql/foto/ porque necesita variables).
+query Traducciones($resourceType: TranslatableResourceType!, $locale: String!, $cursor: String) {
+  translatableResources(resourceType: $resourceType, first: 100, after: $cursor) {
+    nodes {
+      resourceId
+      translatableContent { key value type }
+      translations(locale: $locale) { key value outdated }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}

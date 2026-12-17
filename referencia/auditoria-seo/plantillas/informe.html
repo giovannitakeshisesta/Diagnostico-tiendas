@@ -1,0 +1,330 @@
+<title>__TITULO__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: columna de lectura de 1080px; cabecera con nota global, luego resumen → áreas → detalle.
+   Plantilla única para los dos informes: data-modo="cliente" (panorámica) o "interno" (técnico). */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #141a21; --muted: #5a6573; --line: #dfe4ea;
+  --accent: #1d6b58; --accent-soft: #e3f1ec;
+  --ok: #2b8a57; --warn: #b7800a; --bad: #c2412d; --crit: #8b1c3c; --info: #5a6f8c;
+  --ok-soft: #e5f3ea; --warn-soft: #fbf1dc; --bad-soft: #fbe7e3; --crit-soft: #f6e1e8; --info-soft: #e8edf4;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1215; --surface: #161b20; --ink: #e6eaee; --muted: #98a3ae; --line: #283039;
+  --accent: #52b796; --accent-soft: #15302a;
+  --ok: #4cb87d; --warn: #e0a838; --bad: #ec6f5a; --crit: #e76a92; --info: #8ea4c4;
+  --ok-soft: #14291e; --warn-soft: #2e2512; --bad-soft: #331914; --crit-soft: #321624; --info-soft: #1b2330;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1215; --surface: #161b20; --ink: #e6eaee; --muted: #98a3ae; --line: #283039;
+  --accent: #52b796; --accent-soft: #15302a;
+  --ok: #4cb87d; --warn: #e0a838; --bad: #ec6f5a; --crit: #e76a92; --info: #8ea4c4;
+  --ok-soft: #14291e; --warn-soft: #2e2512; --bad-soft: #331914; --crit-soft: #321624; --info-soft: #1b2330;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(28px, 4.2vw, 44px); font-weight: 700; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; font-family: var(--f-body); }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+section { display: grid; gap: 16px; min-width: 0; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+.aviso { background: var(--warn-soft); color: var(--ink); border: 1px solid var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+
+/* Cabecera */
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
+.hero .meta { display: grid; gap: 10px; min-width: 0; }
+.hero .dominio { font: 500 14px var(--f-mono); color: var(--accent); overflow-wrap: anywhere; }
+.veredicto { font-size: 17px; max-width: 60ch; }
+.dial { position: relative; width: 168px; height: 168px; }
+.dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.dial .valor { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.dial .valor b { font: 700 48px/1 var(--f-display); }
+.dial .valor span { font: 500 12px var(--f-mono); color: var(--muted); }
+@media (max-width: 640px) { .hero { grid-template-columns: 1fr; } .dial { width: 140px; height: 140px; } }
+
+/* Conteos por severidad */
+.conteos { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font: 500 12px/1.6 var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.s-critica { --c: var(--crit); --cs: var(--crit-soft); }
+.s-alta { --c: var(--bad); --cs: var(--bad-soft); }
+.s-media { --c: var(--warn); --cs: var(--warn-soft); }
+.s-baja { --c: var(--info); --cs: var(--info-soft); }
+.s-info { --c: var(--muted); --cs: var(--bg); }
+.chip.sev { background: var(--cs); border-color: transparent; }
+.chip.sev i { background: var(--c); }
+
+/* Prioridades (cliente) */
+.prioridades { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.prio { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.prio .cab { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.prio .area { font: 500 12px var(--f-mono); color: var(--muted); }
+
+/* Áreas */
+.areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.area-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.area-card .fila { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.area-card .nota { font: 700 26px/1 var(--f-display); }
+.barra { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.barra > i { display: block; height: 100%; border-radius: 3px; background: var(--c, var(--accent)); }
+.area-card.sin { opacity: .65; }
+
+/* Rendimiento */
+.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.metrica { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; }
+.metrica .valor { font: 700 30px/1 var(--f-display); }
+.escala { position: relative; height: 10px; display: grid; grid-template-columns: var(--g) var(--o) 1fr; border-radius: 5px; overflow: hidden; }
+.escala span:nth-child(1) { background: var(--ok); } .escala span:nth-child(2) { background: var(--warn); } .escala span:nth-child(3) { background: var(--bad); }
+.escala-wrap { position: relative; padding-top: 14px; }
+.marcador { position: absolute; top: 0; width: 2px; height: 26px; background: var(--ink); transform: translateX(-1px); }
+.marcador::before { content: ""; position: absolute; top: -2px; left: -4px; border: 5px solid transparent; border-top-color: var(--ink); }
+.reparto { font: 400 12px var(--f-mono); color: var(--muted); }
+.tag-nota { font-weight: 600; }
+.tag-nota.bueno { color: var(--ok); } .tag-nota.mejorable { color: var(--warn); } .tag-nota.malo { color: var(--bad); }
+
+/* Tablas */
+.tabla-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; }
+
+/* Filtros y lista (interno) */
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filtros select, .filtros input { font: 14px var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filtros input { flex: 1 1 200px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lista { display: grid; gap: 10px; }
+.h { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.h .cab { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; justify-content: space-between; }
+.h .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.h .id { font: 400 12px var(--f-mono); color: var(--muted); overflow-wrap: anywhere; }
+.h .rec { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.h details summary { cursor: pointer; font-size: 13px; color: var(--accent); font-weight: 500; }
+.h details[open] summary { margin-bottom: 8px; }
+pre { font: 12px/1.5 var(--f-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.quick a { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.quick a:hover { border-color: var(--accent); }
+.vacio { padding: 24px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { .barra > i, .dial circle.arco { transition: stroke-dashoffset .6s ease, width .6s ease; } }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('datos').textContent);
+  const modo = D.modo;
+  const app = document.getElementById('app');
+  document.documentElement.dataset.modo = modo;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SEV = { critica: 'Crítico', alta: 'Alto', media: 'Medio', baja: 'Bajo', info: 'Info' };
+  const SEV_CLI = { critica: 'Urgente', alta: 'Importante', media: 'Mejora', baja: 'Detalle', info: 'Info' };
+  const ARREGLO = { admin: 'Admin de Shopify', tema: 'Código del tema', app: 'App', configuracion: 'Ajustes de la tienda', externo: 'Externo' };
+  const FUENTE = { admin: 'Admin', tema: 'Tema', navegador: 'Web real', estadisticas: 'Estadísticas Shopify', manual: 'Revisión manual' };
+  const colorNota = (n) => (n == null ? 'var(--muted)' : n >= 80 ? 'var(--ok)' : n >= 60 ? 'var(--warn)' : 'var(--bad)');
+  const fecha = (() => { try { return new Date(D.meta.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return D.meta.fecha; } })();
+
+  function dial(nota) {
+    const r = 70, c = 2 * Math.PI * r, v = nota ?? 0;
+    return `<div class="dial" role="img" aria-label="Nota global ${nota ?? 'sin datos'} sobre 100">
+      <svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="${r}" fill="none" stroke="var(--line)" stroke-width="14"/>
+      <circle class="arco" cx="84" cy="84" r="${r}" fill="none" stroke="${colorNota(nota)}" stroke-width="14" stroke-linecap="round"
+        stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v / 100)}"/></svg>
+      <div class="valor"><b class="num">${nota ?? '—'}</b><span>sobre 100</span></div></div>`;
+  }
+  function veredicto(n) {
+    if (n == null) return 'No hay datos suficientes para dar una nota.';
+    if (n >= 85) return 'La tienda tiene una base SEO sólida. Quedan mejoras concretas que pueden sumar visibilidad.';
+    if (n >= 70) return 'Buena base, con varios puntos que conviene corregir para no perder visibilidad ni ventas.';
+    if (n >= 50) return 'Hay problemas que están frenando la visibilidad en Google. Merece la pena abordarlos por orden de prioridad.';
+    return 'La tienda tiene problemas importantes de SEO. Los primeros puntos de este informe deberían tratarse cuanto antes.';
+  }
+
+  function cabecera() {
+    const r = D.resumen;
+    const conteos = Object.entries(r.porSeveridad).filter(([s, n]) => n && (modo === 'interno' || s !== 'info'))
+      .map(([s, n]) => `<span class="chip sev s-${s}"><i></i>${modo === 'cliente' ? SEV_CLI[s] : SEV[s]} · <span class="num">${n}</span></span>`).join('');
+    return `${D.ejemplo ? '<div class="aviso">Ejemplo con datos inventados para enseñar el formato del informe. No corresponde a ninguna tienda real.</div>' : ''}
+    <header class="hero">
+      <div class="meta">
+        <span class="eyebrow">${modo === 'cliente' ? 'Auditoría SEO' : 'Auditoría SEO · informe interno'} · ${esc(fecha)}</span>
+        <h1>${esc(D.meta.tienda || 'Tienda')}</h1>
+        ${D.meta.dominio ? `<span class="dominio">${esc(D.meta.dominio.replace(/^https?:\/\//, ''))}</span>` : ''}
+        <p class="veredicto">${veredicto(r.notaGlobal)}</p>
+        <div class="conteos">${conteos}${modo === 'interno' && r.pendientesVerificar ? `<span class="chip">Pendientes de verificar · <span class="num">${r.pendientesVerificar}</span></span>` : ''}</div>
+      </div>
+      ${dial(r.notaGlobal)}
+    </header>`;
+  }
+
+  function areas() {
+    const tarjetas = D.areas.map((a) => `<div class="area-card ${a.evaluada ? '' : 'sin'}">
+      <div class="fila"><h3>${esc(modo === 'cliente' ? a.cliente : a.interno)}</h3><span class="nota num" style="color:${colorNota(a.nota)}">${a.nota ?? '—'}</span></div>
+      <div class="barra"><i style="width:${a.nota ?? 0}%; --c:${colorNota(a.nota)}"></i></div>
+      <span class="muted" style="font-size:13px">${!a.evaluada ? 'Sin datos en esta auditoría' : a.hallazgos ? `${a.hallazgos} punto${a.hallazgos === 1 ? '' : 's'} a revisar` : 'Sin incidencias'}</span>
+    </div>`).join('');
+    return `<section><div class="section-head"><h2>${modo === 'cliente' ? 'Cómo está cada área' : 'Nota por área'}</h2><span class="muted" style="font-size:13px">0-100 · verde ≥ 80 · ámbar ≥ 60</span></div><div class="areas">${tarjetas}</div></section>`;
+  }
+
+  const MET = {
+    lcp: { cli: 'Tiempo de carga', int: 'LCP · Largest Contentful Paint', fmt: (v) => (v / 1000).toFixed(2) + ' s', bueno: 2500, malo: 4000, max: 6000, desc: 'Cuánto tarda en verse el contenido principal.' },
+    cls: { cli: 'Estabilidad al cargar', int: 'CLS · Cumulative Layout Shift', fmt: (v) => Number(v).toFixed(2), bueno: 0.1, malo: 0.25, max: 0.4, desc: 'Cuánto se mueve el contenido mientras carga.' },
+    inp: { cli: 'Rapidez al responder', int: 'INP · Interaction to Next Paint', fmt: (v) => Math.round(v) + ' ms', bueno: 200, malo: 500, max: 800, desc: 'Cuánto tarda en reaccionar al tocar un botón o menú.' },
+  };
+  function rendimiento() {
+    const R = D.rendimiento;
+    if (!R || !R.metricas) return '';
+    const NOTA = { bueno: 'Bien', mejorable: 'Mejorable', malo: 'Mal' };
+    const tarjetas = Object.entries(MET).map(([k, m]) => {
+      const x = R.metricas[k];
+      if (!x || x.p75 == null) return '';
+      const pos = Math.min(100, (x.p75 / m.max) * 100);
+      const total = (x.bueno || 0) + (x.mejorable || 0) + (x.malo || 0);
+      const pct = (n) => (total ? Math.round((n / total) * 100) + '%' : '—');
+      return `<div class="metrica">
+        <div class="fila" style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${modo === 'cliente' ? m.cli : m.int}</h3><span class="tag-nota ${x.nota}">${NOTA[x.nota] || ''}</span></div>
+        <div class="valor num">${m.fmt(x.p75)}</div>
+        <div class="escala-wrap"><span class="marcador" style="left:${pos}%"></span>
+          <div class="escala" style="--g:${(m.bueno / m.max) * 100}%;--o:${((m.malo - m.bueno) / m.max) * 100}%"><span></span><span></span><span></span></div></div>
+        <p class="muted" style="font-size:13px">${m.desc} Google lo considera bueno por debajo de ${m.fmt(m.bueno)}.</p>
+        ${total ? `<span class="reparto num">Visitas: ${pct(x.bueno)} bien · ${pct(x.mejorable)} mejorable · ${pct(x.malo)} mal</span>` : ''}
+      </div>`;
+    }).join('');
+    let porTipo = '';
+    if (modo === 'interno' && R.porTipo?.length) {
+      const f = (v, k) => (v == null || v === '' ? '—' : MET[k].fmt(Number(v)));
+      porTipo = `<div class="tabla-wrap"><table><thead><tr><th>Tipo de página</th><th>Dispositivo</th><th class="num">Cargas</th><th class="num">LCP p75</th><th class="num">CLS p75</th><th class="num">INP p75</th><th class="num">TTFB p75</th></tr></thead><tbody>
+        ${R.porTipo.map((t) => `<tr><td>${esc(t.page_type)}</td><td>${esc(t.device_type)}</td><td class="num">${esc(t.page_loads)}</td><td class="num">${f(t.lcp_p75_ms, 'lcp')}</td><td class="num">${f(t.p75_cls, 'cls')}</td><td class="num">${f(t.inp_p75_ms, 'inp')}</td><td class="num">${t.ttfb_p75_ms != null ? (t.ttfb_p75_ms / 1000).toFixed(2) + ' s' : '—'}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    }
+    return `<section><div class="section-head"><h2>${modo === 'cliente' ? 'Velocidad de la web' : 'Rendimiento real (estadísticas de Shopify)'}</h2>
+      <span class="muted" style="font-size:13px">Visitas reales · ${esc(R.periodo || 'últimos 30 días')}${R.cargas ? ` · ${Number(R.cargas).toLocaleString('es-ES')} cargas` : ''} · percentil 75</span></div>
+      <div class="metricas">${tarjetas}</div>${porTipo}</section>`;
+  }
+
+  function prioridadesCliente() {
+    const P = D.prioridades || [];
+    const nombreArea = Object.fromEntries(D.areas.map((a) => [a.id, a.cliente]));
+    const cuerpo = P.length ? `<div class="prioridades">${P.map((p) => `<article class="prio s-${p.severidad}">
+        <div class="cab"><span class="area">${esc(nombreArea[p.area] || '')}</span><span class="chip sev s-${p.severidad}"><i></i>${SEV_CLI[p.severidad]}</span></div>
+        <h3>${esc(p.titulo)}</h3><p class="muted">${esc(p.texto)}</p></article>`).join('')}</div>` : '<div class="vacio">No se han encontrado problemas prioritarios.</div>';
+    return `<section><div class="section-head"><h2>Lo más importante</h2><span class="muted" style="font-size:13px">Ordenado por impacto</span></div>${cuerpo}</section>`;
+  }
+
+  function positivosCliente() {
+    const bien = D.areas.filter((a) => a.evaluada && a.nota >= 90);
+    if (!bien.length) return '';
+    return `<section><h2>Lo que está bien</h2><div class="conteos">${bien.map((a) => `<span class="chip" style="border-color:var(--ok)"><i style="background:var(--ok)"></i>${esc(a.cliente)}</span>`).join('')}</div></section>`;
+  }
+
+  function quickWins() {
+    const q = D.hallazgos.filter((h) => h.impacto === 'alto' && h.esfuerzo === 'bajo' && h.severidad !== 'info');
+    if (!q.length) return '';
+    return `<section><div class="section-head"><h2>Victorias rápidas</h2><span class="muted" style="font-size:13px">Impacto alto · esfuerzo bajo</span></div>
+      <div class="quick">${q.map((h) => `<a href="#${esc(h.id.replace(/[^a-z0-9-]/gi, '-'))}"><span class="chip sev s-${h.severidad}" style="margin-right:6px"><i></i>${SEV[h.severidad]}</span>${esc(h.titulo)}</a>`).join('')}</div></section>`;
+  }
+
+  function tablaRecursos(rs) {
+    if (!rs?.length) return '';
+    const cols = [...new Set(rs.slice(0, 50).flatMap((r) => Object.keys(r)))].filter((c) => c !== 'id');
+    const val = (v) => (Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : v);
+    const celda = (c, v) => {
+      const t = val(v);
+      if (typeof t === 'string' && /^https?:\/\//.test(t)) return `<a href="${esc(t)}" target="_blank" rel="noopener">${esc(t.replace(/^https?:\/\/[^/]+/, '') || '/')}</a>`;
+      return esc(t);
+    };
+    const filas = rs.slice(0, 300);
+    return `<div class="tabla-wrap"><table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>
+      ${filas.map((r) => `<tr>${cols.map((c) => `<td>${celda(c, r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${rs.length > filas.length ? `<p class="muted" style="font-size:13px">Mostrando ${filas.length} de ${rs.length}. La lista completa está en hallazgos.json.</p>` : ''}`;
+  }
+
+  function hallazgoHTML(h) {
+    const area = D.areas.find((a) => a.id === h.area);
+    return `<article class="h s-${h.severidad}" id="${esc(h.id.replace(/[^a-z0-9-]/gi, '-'))}">
+      <div class="cab"><h3>${esc(h.titulo)}</h3><span class="chip sev s-${h.severidad}"><i></i>${SEV[h.severidad]}</span></div>
+      <div class="chips">
+        <span class="chip">${esc(area ? area.interno : h.area)}</span>
+        <span class="chip">Fuente: ${esc(FUENTE[h.fuente] || h.fuente)}</span>
+        <span class="chip">Se arregla en: ${esc(ARREGLO[h.arreglo] || h.arreglo)}</span>
+        <span class="chip">Impacto ${esc(h.impacto)} · esfuerzo ${esc(h.esfuerzo)}</span>
+        ${h.estado === 'pendiente_verificar' ? '<span class="chip" style="border-color:var(--warn)">Pendiente de verificar</span>' : ''}
+        ${h.audiencia !== 'interno' ? '<span class="chip" style="border-color:var(--accent)">Sale en informe cliente</span>' : ''}
+      </div>
+      ${h.detalle ? `<p>${esc(h.detalle)}</p>` : ''}
+      ${h.afectados ? `<p class="muted num" style="font-size:13px">Afectados: ${h.afectados}${h.total ? ` de ${h.total}` : ''}</p>` : ''}
+      ${h.recomendacion ? `<div class="rec"><b>Qué hacer:</b> ${esc(h.recomendacion)}</div>` : ''}
+      ${h.recursos?.length || h.evidencia ? `<details><summary>Ver detalle (${h.recursos?.length || 0} elementos)</summary>
+        <div style="display:grid;gap:8px">${tablaRecursos(h.recursos)}${h.evidencia ? `<pre>${esc(typeof h.evidencia === 'string' ? h.evidencia : JSON.stringify(h.evidencia, null, 2))}</pre>` : ''}</div></details>` : ''}
+      <span class="id">${esc(h.id)}</span>
+    </article>`;
+  }
+
+  function listaInterna() {
+    const opts = (obj, vals) => vals.map((v) => `<option value="${esc(v)}">${esc(obj[v] || v)}</option>`).join('');
+    const uniq = (k) => [...new Set(D.hallazgos.map((h) => h[k]))].filter(Boolean);
+    const areasObj = Object.fromEntries(D.areas.map((a) => [a.id, a.interno]));
+    return `<section><div class="section-head"><h2>Todos los hallazgos</h2><span class="muted num" id="contador" style="font-size:13px"></span></div>
+      <div class="filtros" role="search">
+        <label class="sr" for="f-texto" hidden>Buscar</label><input id="f-texto" type="search" placeholder="Buscar en títulos, detalle o URLs">
+        <select id="f-area" aria-label="Área"><option value="">Todas las áreas</option>${opts(areasObj, uniq('area'))}</select>
+        <select id="f-sev" aria-label="Severidad"><option value="">Toda severidad</option>${opts(SEV, Object.keys(SEV).filter((s) => uniq('severidad').includes(s)))}</select>
+        <select id="f-arreglo" aria-label="Dónde se arregla"><option value="">Se arregla en…</option>${opts(ARREGLO, uniq('arreglo'))}</select>
+        <select id="f-fuente" aria-label="Fuente"><option value="">Toda fuente</option>${opts(FUENTE, uniq('fuente'))}</select>
+        <select id="f-estado" aria-label="Estado"><option value="">Todo estado</option><option value="confirmado">Confirmado</option><option value="pendiente_verificar">Pendiente de verificar</option></select>
+      </div>
+      <div class="lista" id="lista"></div></section>`;
+  }
+
+  function filtrar() {
+    const v = (id) => document.getElementById(id).value;
+    const t = v('f-texto').toLowerCase();
+    const lista = D.hallazgos.filter((h) => (!v('f-area') || h.area === v('f-area')) && (!v('f-sev') || h.severidad === v('f-sev'))
+      && (!v('f-arreglo') || h.arreglo === v('f-arreglo')) && (!v('f-fuente') || h.fuente === v('f-fuente')) && (!v('f-estado') || h.estado === v('f-estado'))
+      && (!t || JSON.stringify([h.titulo, h.detalle, h.recomendacion, h.id, (h.recursos || []).slice(0, 300)]).toLowerCase().includes(t)));
+    document.getElementById('lista').innerHTML = lista.length ? lista.map(hallazgoHTML).join('') : '<div class="vacio">Ningún hallazgo con estos filtros.</div>';
+    document.getElementById('contador').textContent = `${lista.length} de ${D.hallazgos.length}`;
+  }
+
+  function alcance() {
+    const fuera = (D.meta.fueraDeAlcance || []).join(', ');
+    const sin = (D.meta.sinDatos || []);
+    return `<footer>
+      <p>${modo === 'cliente' ? 'Este informe revisa los datos de la tienda en Shopify, su web pública y las estadísticas de velocidad de visitas reales.' : `Fuentes: ${Object.entries(D.meta.fuentes || {}).map(([k, n]) => `${k} (${n})`).join(' · ')}.${D.meta.tema ? ` Tema publicado: ${esc(D.meta.tema)}.` : ''}`}</p>
+      ${fuera ? `<p>Fuera del alcance de esta auditoría: ${esc(fuera)}.</p>` : ''}
+      ${sin.length ? `<p>${modo === 'cliente' ? 'Algunos datos no estaban disponibles y no se han evaluado.' : `Sin datos: ${sin.map((s) => `${esc(s.bloque)} (${esc(s.scope)})`).join(', ')}.`}</p>` : ''}
+      <p>Generado el ${esc(new Date(D.meta.generado).toLocaleString('es-ES'))}.</p>
+    </footer>`;
+  }
+
+  if (modo === 'cliente') {
+    app.innerHTML = cabecera() + prioridadesCliente() + areas() + rendimiento() + positivosCliente() + alcance();
+  } else {
+    app.innerHTML = cabecera() + quickWins() + areas() + rendimiento() + listaInterna() + alcance();
+    ['f-texto', 'f-area', 'f-sev', 'f-arreglo', 'f-fuente', 'f-estado'].forEach((id) => document.getElementById(id).addEventListener('input', filtrar));
+    filtrar();
+  }
+})();
+</script>

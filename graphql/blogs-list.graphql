@@ -1,0 +1,21 @@
+# Lista los blogs de la tienda.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/blogs
+# Uso: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/blogs-list.graphql --json
+query BlogsList {
+  blogsCount {
+    count
+    precision
+  }
+  blogs(first: 50) {
+    nodes {
+      id
+      handle
+      title
+      commentPolicy
+      templateSuffix
+      tags
+      createdAt
+      updatedAt
+    }
+  }
+}

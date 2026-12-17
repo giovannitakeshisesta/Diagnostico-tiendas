@@ -1,0 +1,18 @@
+# Redirecciones 301 de Admin → Navegación → Redirecciones de URL.
+# Sirven para detectar cadenas (A→B→C), bucles y destinos que dan 404.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/urlRedirects
+# Scope: read_online_store_navigation
+# Uso: node scripts/exportar.mjs graphql/auditoria/url-redirects.graphql <salida.json>
+query AuditUrlRedirects($first: Int = 250, $after: String) {
+  urlRedirects(first: $first, after: $after) {
+    nodes {
+      id
+      path
+      target
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

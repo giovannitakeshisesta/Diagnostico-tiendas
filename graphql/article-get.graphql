@@ -1,0 +1,33 @@
+# Devuelve un artículo completo. Úsalo para hacer backup ANTES de sobrescribir (regla 2.4).
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/Article
+# Uso: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" \
+#        --query-file graphql/article-get.graphql \
+#        --variables '{"id":"gid://shopify/Article/123"}' \
+#        --output-file backups/article-123.json --json
+query ArticleGet($id: ID!) {
+  article(id: $id) {
+    id
+    title
+    handle
+    summary
+    body
+    isPublished
+    publishedAt
+    createdAt
+    updatedAt
+    tags
+    templateSuffix
+    author {
+      name
+    }
+    blog {
+      id
+      title
+      handle
+    }
+    image {
+      url
+      altText
+    }
+  }
+}

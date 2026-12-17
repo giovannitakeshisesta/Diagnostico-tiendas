@@ -1,0 +1,22 @@
+# Lista las definiciones de metaobjeto de la tienda (tipos y sus campos).
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/metaobjectDefinitions
+# Uso: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" \
+#        --query-file graphql/metaobject-definitions-list.graphql --json
+query MetaobjectDefinitionsList {
+  metaobjectDefinitions(first: 50) {
+    nodes {
+      id
+      type
+      name
+      metaobjectsCount
+      fieldDefinitions {
+        key
+        name
+        required
+        type {
+          name
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# Menús de navegación (3 niveles): enlazado interno desde cabecera y pie,
+# enlaces a URLs externas o rotas, colecciones clave que no están enlazadas.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/menus
+# Scope: read_online_store_navigation
+# Uso: node scripts/exportar.mjs graphql/auditoria/menus.graphql <salida.json>
+query AuditMenus($first: Int = 50, $after: String) {
+  menus(first: $first, after: $after) {
+    nodes {
+      handle
+      title
+      items {
+        title
+        type
+        url
+        resourceId
+        items {
+          title
+          type
+          url
+          resourceId
+          items {
+            title
+            type
+            url
+            resourceId
+          }
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

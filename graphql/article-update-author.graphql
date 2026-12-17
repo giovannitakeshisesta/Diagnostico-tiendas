@@ -1,0 +1,25 @@
+# Cambia SOLO el autor de un artículo. No toca título, cuerpo, tags ni estado de publicación.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/mutations/articleUpdate
+#      https://shopify.dev/docs/api/admin-graphql/latest/input-objects/AuthorInput
+# AuthorInput acepta `name` (texto libre) o `userId`, nunca ambos.
+# Uso: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" \
+#        --query-file graphql/article-update-author.graphql \
+#        --variable-file graphql/vars/article-update-author.json \
+#        --allow-mutations --json
+mutation ArticleUpdateAuthor($id: ID!, $article: ArticleUpdateInput!) {
+  articleUpdate(id: $id, article: $article) {
+    article {
+      id
+      title
+      isPublished
+      author {
+        name
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

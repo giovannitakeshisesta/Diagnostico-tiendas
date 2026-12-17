@@ -1,0 +1,50 @@
+# Parte: base
+# Scopes: read_products
+# Foto: colecciones (manuales y automáticas), su plantilla y nº de productos.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/collections
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/colecciones.graphql --json)
+query Colecciones($cursor: String) {
+  collections(first: 250, after: $cursor) {
+    nodes {
+      id
+      legacyResourceId
+      handle
+      title
+      templateSuffix
+      updatedAt
+      sortOrder
+      description
+      seo { title description }
+      image { altText url width height }
+      productsCount { count }
+      # Modelo de colecciones 2026-07 (sustituye a ruleSet, obsoleto):
+      # https://shopify.dev/docs/apps/build/product-merchandising/products-and-collections/migrate-to-flexible-collections
+      sources {
+        __typename
+        id
+        title
+        ... on CollectionConditionsSource {
+          targetType
+          inclusion {
+            matchType
+            conditions {
+              __typename
+              id
+              ... on CollectionSourceInclusionConditionProductTag {
+                tagRelation: relation
+                tagValues: values
+                tagMatchType: matchType
+              }
+              ... on CollectionSourceInclusionConditionVariantPrice {
+                priceRelation: relation
+                value { amount currencyCode }
+              }
+            }
+          }
+        }
+      }
+      metafields(first: 50) { nodes { namespace key type } }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}

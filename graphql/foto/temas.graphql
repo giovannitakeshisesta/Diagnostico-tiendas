@@ -1,0 +1,19 @@
+# Parte: base
+# Scopes: read_themes
+# Foto: temas de la tienda (cuál está publicado y de qué tema de la Theme Store viene). SOLO LECTURA.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/themes
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/temas.graphql --json)
+query Temas {
+  themes(first: 50) {
+    nodes {
+      id
+      name
+      role
+      themeStoreId
+      prefix
+      createdAt
+      updatedAt
+    }
+    pageInfo { hasNextPage }
+  }
+}

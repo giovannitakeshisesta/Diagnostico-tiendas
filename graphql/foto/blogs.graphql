@@ -1,0 +1,18 @@
+# Parte: base
+# Scopes: read_content,read_online_store_pages
+# Foto: blogs, su plantilla y nº de artículos.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/blogs
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/blogs.graphql --json)
+query Blogs($cursor: String) {
+  blogs(first: 250, after: $cursor) {
+    nodes {
+      id
+      handle
+      title
+      templateSuffix
+      articlesCount { count }
+      metafields(first: 50) { nodes { namespace key type } }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}

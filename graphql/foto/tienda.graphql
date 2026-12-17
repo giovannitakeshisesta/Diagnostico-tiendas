@@ -1,0 +1,20 @@
+# Parte: base
+# Scopes: read_products,read_content,read_online_store_pages
+# Foto: datos generales de la tienda y recuentos.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/shop
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/tienda.graphql --json)
+query Tienda {
+  shop {
+    name
+    myshopifyDomain
+    url
+    description
+    primaryDomain { url host sslEnabled }
+    currencyCode
+    plan { publicDisplayName }
+  }
+  productsCount { count precision }
+  collectionsCount { count precision }
+  pagesCount { count precision }
+  blogsCount { count precision }
+}

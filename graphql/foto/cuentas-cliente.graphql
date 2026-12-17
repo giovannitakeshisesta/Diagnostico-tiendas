@@ -1,0 +1,16 @@
+# Parte: login
+# Scopes: -
+# (validate.mjs no exige scope; no se piden datos de clientes)
+# Foto: tipo de cuentas de cliente y si el login es visible/obligatorio. Separada de tienda.graphql para que un scope no concedido no hunda ese conjunto.
+# Doc: https://shopify.dev/docs/api/admin-graphql/2026-10/objects/CustomerAccountsV2
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/cuentas-cliente.graphql --json)
+query CuentasCliente {
+  shop {
+    customerAccountsV2 {
+      customerAccountsVersion
+      loginLinksVisibleOnStorefrontAndCheckout
+      loginRequiredAtCheckout
+      url
+    }
+  }
+}

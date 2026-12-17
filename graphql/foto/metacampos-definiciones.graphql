@@ -1,0 +1,17 @@
+# Parte: base
+# Scopes: read_products,read_content,read_online_store_pages
+# (el validador no da Required scopes: son los de los ownerTypes que consulta)
+# Foto: definiciones de metacampos por tipo de recurso, con cuántos recursos tienen valor.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/metafieldDefinitions
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/metacampos-definiciones.graphql --json)
+# Sin paginar: 250 por tipo; si hay más, la foto lo marca como "truncado".
+# Sin CUSTOMER a propósito: pediría permisos sobre datos de clientes (spec, no-objetivos).
+query MetacamposDefiniciones {
+  producto: metafieldDefinitions(ownerType: PRODUCT, first: 250) { nodes { namespace key name description type { name } validations { name value } metafieldsCount pinnedPosition } pageInfo { hasNextPage } }
+  variante: metafieldDefinitions(ownerType: PRODUCTVARIANT, first: 250) { nodes { namespace key name description type { name } validations { name value } metafieldsCount pinnedPosition } pageInfo { hasNextPage } }
+  coleccion: metafieldDefinitions(ownerType: COLLECTION, first: 250) { nodes { namespace key name description type { name } validations { name value } metafieldsCount pinnedPosition } pageInfo { hasNextPage } }
+  pagina: metafieldDefinitions(ownerType: PAGE, first: 250) { nodes { namespace key name description type { name } validations { name value } metafieldsCount pinnedPosition } pageInfo { hasNextPage } }
+  blog: metafieldDefinitions(ownerType: BLOG, first: 250) { nodes { namespace key name description type { name } validations { name value } metafieldsCount pinnedPosition } pageInfo { hasNextPage } }
+  articulo: metafieldDefinitions(ownerType: ARTICLE, first: 250) { nodes { namespace key name description type { name } validations { name value } metafieldsCount pinnedPosition } pageInfo { hasNextPage } }
+  tienda: metafieldDefinitions(ownerType: SHOP, first: 250) { nodes { namespace key name description type { name } validations { name value } metafieldsCount pinnedPosition } pageInfo { hasNextPage } }
+}

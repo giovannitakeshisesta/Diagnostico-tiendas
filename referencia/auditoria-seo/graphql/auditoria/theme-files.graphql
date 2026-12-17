@@ -1,0 +1,28 @@
+# Lee (solo lee) el código de ficheros del tema publicado. `filenames` admite
+# comodines con * y como máximo 50 patrones. Los binarios no traen `content`.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/objects/OnlineStoreTheme
+# Scope: read_themes
+# Uso: node scripts/exportar.mjs graphql/auditoria/theme-files.graphql <salida.json> \
+#        --vars '{"id":"gid://shopify/OnlineStoreTheme/123","filenames":["layout/*.liquid"]}'
+query AuditThemeFiles($id: ID!, $filenames: [String!], $first: Int = 50, $after: String) {
+  theme(id: $id) {
+    id
+    name
+    files(filenames: $filenames, first: $first, after: $after) {
+      nodes {
+        filename
+        size
+        updatedAt
+        body {
+          ... on OnlineStoreThemeFileBodyText {
+            content
+          }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}

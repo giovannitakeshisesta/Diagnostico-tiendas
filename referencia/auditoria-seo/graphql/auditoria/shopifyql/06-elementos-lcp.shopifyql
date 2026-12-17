@@ -1,0 +1,11 @@
+# Qué elemento es el LCP (imagen hero, foto de producto…) y cuánto tarda.
+# Dice QUÉ hay que optimizar, no solo dónde.
+# Las líneas que empiezan por # se quitan antes de enviar la consulta.
+# Dataset: https://shopify.dev/docs/api/shopifyql/latest/schemas/sessions_and_behavior/web_performance
+FROM web_performance
+  SHOW page_loads, lcp_p75_ms, lcp_poor_view_count
+  GROUP BY page_type, largest_contentful_paint_target
+  HAVING page_loads > 10
+  SINCE startOfDay(-30d) UNTIL endOfDay(-1d)
+  ORDER BY lcp_poor_view_count DESC
+  LIMIT 25

@@ -1,0 +1,20 @@
+# Parte: tema
+# Scopes: read_themes
+# Foto: contenido de unos ficheros concretos del tema (plantillas y config). SOLO LECTURA.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/theme
+# Uso: lo ejecuta scripts/foto.mjs con {"id": "<gid>", "filenames": [...]} en lotes de 50.
+query TemaContenido($id: ID!, $filenames: [String!]!) {
+  theme(id: $id) {
+    files(filenames: $filenames, first: 50) {
+      nodes {
+        filename
+        body {
+          ... on OnlineStoreThemeFileBodyText { content }
+          ... on OnlineStoreThemeFileBodyBase64 { contentBase64 }
+          ... on OnlineStoreThemeFileBodyUrl { url }
+        }
+      }
+      userErrors { code filename }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Resumen de los últimos 30 días completos: percentil 75 de cada métrica y
+# reparto de visitas en bueno / mejorable / malo.
+# Las líneas que empiezan por # se quitan antes de enviar la consulta.
+# Dataset: https://shopify.dev/docs/api/shopifyql/latest/schemas/sessions_and_behavior/web_performance
+FROM web_performance
+  SHOW page_loads, lcp_p75_ms, p75_cls, inp_p75_ms, fcp_p75_ms, ttfb_p75_ms, lcp_good_view_count, lcp_okay_view_count, lcp_poor_view_count, cls_good_view_count, cls_okay_view_count, cls_poor_view_count, inp_good_view_count, inp_okay_view_count, inp_poor_view_count
+  SINCE startOfDay(-30d) UNTIL endOfDay(-1d)

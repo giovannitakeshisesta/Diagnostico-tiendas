@@ -1,0 +1,10 @@
+# Qué elemento provoca los saltos de maquetación (CLS).
+# Las líneas que empiezan por # se quitan antes de enviar la consulta.
+# Dataset: https://shopify.dev/docs/api/shopifyql/latest/schemas/sessions_and_behavior/web_performance
+FROM web_performance
+  SHOW page_loads, p75_cls, cls_poor_view_count
+  GROUP BY page_type, cumulative_layout_shift_target
+  HAVING page_loads > 10
+  SINCE startOfDay(-30d) UNTIL endOfDay(-1d)
+  ORDER BY cls_poor_view_count DESC
+  LIMIT 25

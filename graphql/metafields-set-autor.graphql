@@ -1,0 +1,29 @@
+# Asigna el metacampo custom.autor (metaobject_reference -> info_autor_blog) a varios
+# artículos de una vez. metafieldsSet acepta hasta 25 metacampos por llamada.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/mutations/metafieldsSet
+#      https://shopify.dev/docs/api/admin-graphql/latest/input-objects/MetafieldsSetInput
+# Uso: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" \
+#        --query-file graphql/metafields-set-autor.graphql \
+#        --variable-file graphql/vars/metafields-set-autor-lote-1.json \
+#        --allow-mutations --json
+mutation MetafieldsSetAutor($metafields: [MetafieldsSetInput!]!) {
+  metafieldsSet(metafields: $metafields) {
+    metafields {
+      id
+      namespace
+      key
+      value
+      owner {
+        ... on Article {
+          id
+          handle
+        }
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

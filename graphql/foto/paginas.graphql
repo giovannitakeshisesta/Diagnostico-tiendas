@@ -1,0 +1,23 @@
+# Parte: base
+# Scopes: read_content,read_online_store_pages
+# Foto: páginas, su plantilla y sus metacampos.
+# Doc: https://shopify.dev/docs/api/admin-graphql/latest/queries/pages
+# Uso: lo ejecuta scripts/foto.mjs (o: shopify store execute -s "$SHOPIFY_STORE_DOMAIN" --query-file graphql/foto/paginas.graphql --json)
+query Paginas($cursor: String) {
+  pages(first: 250, after: $cursor) {
+    nodes {
+      id
+      handle
+      title
+      templateSuffix
+      isPublished
+      publishedAt
+      updatedAt
+      body
+      seoTitle: metafield(namespace: "global", key: "title_tag") { value }
+      seoDescription: metafield(namespace: "global", key: "description_tag") { value }
+      metafields(first: 50) { nodes { namespace key type } }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}
