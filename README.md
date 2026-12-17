@@ -19,6 +19,7 @@ Admin GraphQL API. **No toca el tema**: para eso está el proyecto del tema.
 | `graphql/foto/`, `graphql/foto-tema/` | Consultas de la foto de la tienda (solo lectura). Cada una declara su `# Parte:` y sus `# Scopes:` |
 | `scripts/foto.mjs` + `scripts/lib/` | Script que hace la foto (`node scripts/foto.mjs`); tests en `tests/` |
 | `scripts/diagnostico.mjs` + `scripts/diagnostico/` | Análisis, unión de hallazgos e informes (`node scripts/diagnostico.mjs todo`) |
+| `scripts/ver.mjs` | Ver los informes en el navegador, en local y con vista de móvil (`node scripts/ver.mjs`) |
 | `plantillas/informe.html` | Plantilla única de los informes de cliente e interno |
 | `plantillas/ficha.html` | Plantilla de la ficha de la tienda (la tienda de un vistazo) |
 | `docs/checklist-auditoria-seo.md` | Qué se revisa en una auditoría SEO de ecommerce (12 bloques + extra Shopify) |

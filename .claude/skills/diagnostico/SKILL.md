@@ -176,6 +176,7 @@ node scripts/diagnostico.mjs unir        # → hallazgos.json (notas, prioridade
 node scripts/diagnostico.mjs informes    # → informes/cliente.html e interno.html
 node scripts/diagnostico.mjs ficha       # → informes/ficha.html (solo con la parte resumen)
 node scripts/diagnostico.mjs todo        # analizar + unir + informes + ficha de una vez
+node scripts/ver.mjs                     # verlos en local (y en móvil) antes de publicar
 ```
 
 Revisar y publicar los dos informes y la ficha como artifacts: skill `seo-informe`.

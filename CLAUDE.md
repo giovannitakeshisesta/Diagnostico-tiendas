@@ -19,7 +19,8 @@ al inicio de cada sesión: todo lo que esté aquí tiene prioridad sobre el comp
 - **Estructura de carpetas:**
   - `graphql/` — queries y mutations en ficheros `.graphql` (se pasan con `--query-file`)
   - `graphql/vars/` — variables en JSON (se pasan con `--variable-file`)
-  - `scripts/` — `foto.mjs` (descarga), `diagnostico.mjs` (análisis, unión e informes) y sus librerías
+  - `scripts/` — `foto.mjs` (descarga), `diagnostico.mjs` (análisis, unión e informes), `ver.mjs`
+    (ver los informes en local, con vista de móvil) y sus librerías
   - `foto/`, `seo/`, `diagnosticos/<fecha>/` — datos de un cliente concreto (fuera de git, ver 2.8 y 2.9)
   - `backups/` — copias del contenido antes de sobrescribirlo (fuera de git)
   - `.claude/` — hooks, skills y settings del proyecto
@@ -154,6 +155,20 @@ apps…) **no se usa aquí**: son para temas, apps y extensiones.
 de `graphql/`: coge los errores de esquema en local, sin gastar una llamada contra la
 tienda, y devuelve la línea `Required scopes:` de la operación. Si `SHOPIFY_API_VERSION`
 está definida, pasarla con `--version`.
+
+El script vive en la caché del plugin (la versión cambia; coger la más alta que exista):
+
+```bash
+ls ~/.claude/plugins/cache/claude-plugins-official/shopify-ai-toolkit/*/skills/shopify-admin/scripts/validate.mjs
+OPT_OUT_INSTRUMENTATION=true node <esa ruta> --file graphql/<fichero>.graphql [--version <SHOPIFY_API_VERSION>]
+```
+
+- Acepta `--file` (o `--code` con el texto); no tiene `--help`. Si de verdad no está, decirlo y
+  validar contra la doc (`shopify doc fetch`), sin inventar.
+- **`Required scopes:` lista alternativas**, no la suma: en consultas de solo lectura nombra
+  también el `write_x` del recurso (p. ej. `read_markets, write_markets`). En la cabecera
+  `# Scopes:` de una consulta de lectura van **solo los `read_*`**; con ellos basta (comprobado con
+  `graphql/foto/mercados.graphql`, que descarga bien solo con `read_markets`).
 
 Además, el CLI sirve para leer una página concreta:
 
@@ -297,6 +312,7 @@ revisa, en `docs/checklist-auditoria-seo.md`.
 ```
 node scripts/foto.mjs --partes … [--estimar | --scopes]       # descarga a foto/
 node scripts/diagnostico.mjs <analizar|unir|informes|ficha|todo> [--fecha AAAA-MM-DD]
+node scripts/ver.mjs [--fecha AAAA-MM-DD] [--puerto 8765]       # ver los informes en local (127.0.0.1)
 ```
 
 - **Flujo:** preguntas con casillas (qué obtener y qué incluir) → acceso con los scopes de

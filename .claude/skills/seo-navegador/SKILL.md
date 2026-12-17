@@ -74,3 +74,7 @@ hallazgo `pendiente_verificar` de los scripts, repetir su `id` con `"estado": "c
 
 Si Chrome no responde tras 2-3 intentos: parar, decirlo y seguir con lo que dan los
 scripts (anotando en el informe interno qué quedó sin verificar).
+
+**Ver nuestros propios informes** (no la tienda): `node scripts/ver.mjs` en segundo plano y abrir
+`http://127.0.0.1:8765/`; la vista `/movil/<informe>.html` los enseña a 390 px sin redimensionar la
+ventana (skill `seo-informe`, paso 5 de la revisión).

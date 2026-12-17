@@ -26,7 +26,7 @@ node scripts/diagnostico.mjs informes [--fecha AAAA-MM-DD]   # → informes/clie
 node scripts/diagnostico.mjs ficha [--fecha AAAA-MM-DD]      # → informes/ficha.html (solo con la parte resumen)
 ```
 
-(`node scripts/diagnostico.mjs todo` hace analizar + unir + informes; **cuidado**: `analizar`
+(`node scripts/diagnostico.mjs todo` hace analizar + unir + informes + ficha; **cuidado**: `analizar`
 borra `hallazgos.json` e `informes/` de esa fecha y los rehace.) La carpeta es
 `diagnosticos/<fecha>/` (hoy por defecto).
 
@@ -43,6 +43,12 @@ Antes de publicar, **revisar** `hallazgos.json` (esto lo hace Claude, no un scri
 3. Lo `pendiente_verificar` importante se ha intentado verificar (skill `seo-navegador`).
 4. Si faltan bloques (`meta.sinDatos`), el informe interno lo dice; decidir si merece
    repetir la descarga (`node scripts/foto.mjs --solo <conjunto>`) antes de publicar.
+5. **Mirarlos pintados**, también en móvil. Los tests ejecutan el JavaScript de las plantillas,
+   pero no ven el diseño. Lanzar en segundo plano `node scripts/ver.mjs` (sirve
+   `diagnosticos/<fecha>/informes/` en `http://127.0.0.1:8765/`, solo lectura), abrir en Chrome el
+   índice y `/movil/<informe>.html` (marco de 390 px: no hace falta estrechar la ventana, que a
+   menudo no se deja), mirar la consola y **parar el servidor** al terminar. Chrome no abre
+   ficheros `file://` desde la extensión: no intentarlo.
 
 ## Publicar como artifacts
 
